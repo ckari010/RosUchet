@@ -25,3 +25,11 @@ server.py читает, проверяет и объединяет CSV и JSON, 
 
 GitHub Actions проверяет изменения в pull request и при отправке в main. После успешных тестов и сборки main автоматически публикуется на GitHub Pages. Для ручной публикации используйте Run workflow в Actions.
 Команда npm run build -- --pages создаёт статическую сборку в dist. В ней демонстрационные данные встроены, импорт обрабатывается в браузере без передачи на сервер. Команда node test-static.cjs сверяет результаты с Python.
+## Фотографии приборов
+Изображения иллюстрируют категории техники. Модели в исходном отчёте не указаны.
+- [DEV-01](https://cdn.dsmcdn.com/mnresize/420/620/ty1553/prod/QC/20240917/10/6bdb1596-4193-3ecb-a54c-4aa454335005/1_org_zoom.jpg)
+- [DEV-02](https://thumbnail6.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/e73b/94108a28604f39f1c91a7e98af84a76fc9c5b58cf55b74370d9cbcd8c7e9.jpg)
+- [DEV-03](https://www.lg.com/cac/images/Lavadora_F_2_D.jpg)
+- [DEV-04](https://kontakt.ge/media/catalog/product/cache/fbd42596869cc4deb59edfc1ed742a64/t/m/tm-mt-bmt-1108-rb-02707.jpg)
+- [DEV-05](https://i5.walmartimages.com/seo/Pre-Owned-Windows-11-Pro-64bit-Fast-Dell-7010-Desktop-Computer-Tower-PC-Intel-Quad-Core-i5-3-2GHz-Processor-16GB-RAM-250GB-Hard-Drive-19-LCD-Monitor_af0cc0a1-72e7-4692-971c-da344dedd6b9.28168fb9b7cf42cfcec2d29d48889c99.jpeg)
+- [DEV-06](https://doc.garsaco.com/360/001900424/001900424_32.jpg)

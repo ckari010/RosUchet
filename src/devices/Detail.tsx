@@ -20,7 +20,7 @@ export default function Detail(props: View & { device: Device }) {
   ] as const;
   return (
     <>
-      <button onClick={() => go(7)}>
+      <button onClick={() => go(2)}>
         <ArrowLeft />
         Все приборы
       </button>

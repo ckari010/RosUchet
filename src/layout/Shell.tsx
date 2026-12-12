@@ -4,7 +4,6 @@ import { ReactNode } from "react";
 import {
   LayoutDashboard,
   ChartColumn,
-  PlugZap,
   Sparkles,
   SlidersHorizontal,
   Settings,
@@ -15,7 +14,8 @@ import { Data, Go, pages } from "../model";
 const icons = [
   LayoutDashboard,
   ChartColumn,
-  PlugZap,
+  LayoutGrid,
+
   Sparkles,
   SlidersHorizontal,
   Settings,
@@ -43,8 +43,8 @@ export default function Shell({
           АтомУчет
         </div>
         <nav>
-          {[0, 1, 7, 2, 3, 4, 5].map((i) => {
-            const Icon = i === 7 ? LayoutGrid : icons[i];
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const Icon = icons[i];
             return (
               <button
                 key={i}

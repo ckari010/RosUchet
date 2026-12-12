@@ -6,19 +6,18 @@ import { sum, Data, Input, Go, Unit } from "./model";
 import Shell from "./layout/Shell";
 import Overview from "./overview/Overview";
 import Analysis from "./analysis/Analysis";
-import Devices from "./devices/Devices";
+import { useRoute } from "./routes";
 import Advisor from "./advice/Advisor";
 import Events from "./advice/Events";
 import Simulator from "./advice/Simulator";
 import Settings from "./settings/Settings";
 export default function App() {
   const [source, setData] = useState<Data>(),
-    [page, setPage] = useState(0),
-    [device, setDevice] = useState(""),
     [unit, setUnit] = useState<Unit>("e"),
     [message, status] = useState(""),
     [input, save] = useState<Input>({}),
     [shifts, setShifts] = useState<number[]>([]);
+  const { page, device, navigate } = useRoute();
   const [range, setRange] = useState<string[]>([]);
   async function load(body: Input) {
     status("Загрузка…");
@@ -44,7 +43,7 @@ export default function App() {
           : next.dates,
       );
       save(body);
-      setDevice("");
+
       setShifts(
         [...next.devices.filter((d) => d.shiftable), null].map(() => 0),
       );
@@ -59,8 +58,8 @@ export default function App() {
     load(JSON.parse(localStorage.atomUchet ?? localStorage.watt ?? "{}"));
   }, []);
   const go: Go = (n, id = "") => {
-    setDevice(id);
-    setPage(n);
+    navigate(n, id);
+
     status("");
     window.scrollTo(0, 0);
   };
@@ -86,13 +85,12 @@ export default function App() {
       {
         [
           <Overview {...props} />,
-          <Analysis key={range.join()} {...props} initial={device} />,
-          <Devices {...props} />,
+          <Analysis key={range.join() + device} {...props} initial={device} />,
+          <Gallery {...props} id={device} />,
           <Advisor {...props} />,
           <Simulator data={data} shifts={shifts} change={setShifts} />,
           <Settings {...{ data, input, load, message }} />,
           <Events data={data} />,
-          <Gallery {...props} id={device} />,
         ][page]
       }
     </Shell>

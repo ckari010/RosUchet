@@ -65,6 +65,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         files={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}
+        if self.path.strip("/") in json.loads((ROOT/"routes.json").read_text()): return self.send((ROOT/"index.html").read_bytes().replace(b"<head>", b'<head><base href="/">'),"text/html")
         if self.path not in files:
             return self.send_error(404)
         path,mime=files[self.path]
@@ -83,3 +84,4 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     print('АтомУчет http://127.0.0.1:8766', flush=True)
     ThreadingHTTPServer(('127.0.0.1',8766),Handler).serve_forever()
+

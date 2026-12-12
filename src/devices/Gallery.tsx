@@ -16,7 +16,7 @@ export default function Gallery(props: View & { id: string }) {
             const rows = data.rows.filter((r) => r.id === d.device_id);
             const img = picture(d.name);
             return (
-              <button key={d.device_id} onClick={() => go(7, d.device_id)}>
+              <button key={d.device_id} onClick={() => go(2, d.device_id)}>
                 <span className="between">
                   {d.device_id}
                   <ArrowUpRight />
@@ -33,7 +33,8 @@ export default function Gallery(props: View & { id: string }) {
         </div>
       )}
       <small>
-        Иллюстрации — <a href="https://icons8.com/">Icons8</a>
+        Фотографии приведены для примера. В отчёте указаны категории приборов
+        без моделей.
       </small>
     </>
   );

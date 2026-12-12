@@ -26,7 +26,7 @@ export default function Analysis(props: View & { initial: string }) {
         />
         <Dropdown
           title="Прибор"
-          change={setId}
+          change={(v) => props.go(1, v)}
           value={id}
           options={[
             { label: "Все приборы", value: "" },
@@ -39,7 +39,7 @@ export default function Analysis(props: View & { initial: string }) {
       </div>
       <section className="plots">
         <Consumption {...props} rows={rows} />
-        <Breakdown {...props} go={(_, key) => setId(key || "")} rows={rows} />
+        <Breakdown {...props} go={props.go} rows={rows} />
       </section>
       <Heatmap
         key={date + ":" + id}

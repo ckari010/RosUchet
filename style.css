@@ -1440,3 +1440,19 @@ main > .banner {
     grid-column: 2;
   }
 }
+.gallery img,
+.row img {
+  object-fit: contain;
+}
+.gallery img {
+  width: 100%;
+  height: 145px;
+}
+.gallery button:hover img {
+  mix-blend-mode: multiply;
+}
+@media (max-width: 850px) {
+  nav {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

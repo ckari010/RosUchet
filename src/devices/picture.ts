@@ -1,9 +1,9 @@
-import heater from "../assets/devices/water-heater.png";
-import ac from "../assets/devices/air-conditioner.png";
-import washer from "../assets/devices/washing-machine.png";
-import fridge from "../assets/devices/fridge.png";
-import pc from "../assets/devices/workstation.png";
-import lamp from "../assets/devices/desk-lamp.png";
+import heater from "../assets/devices/0.jpg";
+import ac from "../assets/devices/1.jpg";
+import washer from "../assets/devices/2.jpg";
+import fridge from "../assets/devices/3.jpg";
+import pc from "../assets/devices/4.jpg";
+import lamp from "../assets/devices/5.jpg";
 export function picture(name: string) {
   return [
     /котёл|котел|водонагрев/i,

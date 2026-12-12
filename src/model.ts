@@ -40,12 +40,11 @@ export const hour = (h: number) => String(h).padStart(2, "0") + ":00";
 export const pages = [
   "Обзор",
   "Аналитика",
-  "Устройства",
+  "Приборы",
   "Советник",
   "Сценарии",
   "Настройки",
   "Уведомления",
-  "Приборы",
 ];
 export const nameOf = (d: Device) =>
   d.name

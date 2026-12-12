@@ -22,6 +22,18 @@ require("esbuild").buildSync({
         })
       : "null",
   },
-  loader: { ".svg": "dataurl", ".png": "dataurl" },
+  loader: { ".svg": "dataurl", ".jpg": "dataurl" },
   legalComments: "inline",
 });
+
+if (pages) {
+  for (const path of require("./routes.json").filter(Boolean)) {
+    fs.mkdirSync("dist/" + path, { recursive: true });
+    fs.writeFileSync(
+      "dist/" + path + "/index.html",
+      fs
+        .readFileSync("index.html", "utf8")
+        .replace("<head>", '<head><base href="../">'),
+    );
+  }
+}
