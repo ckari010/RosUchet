@@ -21,12 +21,14 @@ const icons = [
   Settings,
 ];
 export default function Shell({
+  controls,
   period,
   children,
 
   go,
   page,
 }: {
+  controls: ReactNode;
   period: Period;
   children: ReactNode;
   data: Data;
@@ -62,6 +64,7 @@ export default function Shell({
         <header>
           <h1>{page ? pages[page] : "Обзор энергопотребления"}</h1>
           <div className="row">
+            {controls}
             {page !== 4 && <DateRange {...period} />}
             <button
               className="bell"

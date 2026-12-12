@@ -5,7 +5,7 @@ import { useState } from "react";
 import { View } from "../charts/types";
 import { short, nameOf, sum, fmt } from "../model";
 import Consumption from "../charts/Consumption";
-import Breakdown from "../charts/Breakdown";
+
 import Heatmap from "./Heatmap";
 export default function Analysis(props: View & { initial: string }) {
   const [tab, open] = useState(0);
@@ -58,9 +58,8 @@ export default function Analysis(props: View & { initial: string }) {
               ]}
             />
           </div>
-          <section className="plots">
+          <section className="hourly">
             <Consumption {...props} rows={rows} />
-            <Breakdown {...props} go={props.go} rows={rows} />
           </section>
           <Heatmap
             key={date + ":" + id}

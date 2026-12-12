@@ -1,7 +1,7 @@
 import Schedule from "./Schedule";
 import { ArrowRight } from "lucide-react";
 import { Data, Go, rating, fmt, options } from "../model";
-import Events from "./Events";
+
 export default function Advisor({ data, go }: { data: Data; go: Go }) {
   const { score, points } = rating(data);
   return (
@@ -39,7 +39,6 @@ export default function Advisor({ data, go }: { data: Data; go: Go }) {
         </article>
       </section>
       <Schedule data={data} />
-      <Events data={data} />
     </>
   );
 }

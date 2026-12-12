@@ -1,25 +1,32 @@
 import { useMemo, useState } from "react";
-import { Data, fmt, sum, Unit } from "../model";
-import { devices, month } from "./generate";
-import Chart from "../charts/Chart";
-import Apartment from "../apartment/Apartment";
-import Gallery from "../devices/Gallery";
-import Analysis from "../analysis/Analysis";
+import { Data, fmt, Unit } from "../model";
+import { month } from "./generate";
 import Dropdown from "../analysis/Dropdown";
-const months =
+import Chart from "../charts/Chart";
+export const months =
   "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь".split(
     " ",
   );
-export default function Year({ source }: { source: Data }) {
-  const [m, setMonth] = useState(0),
-    [id, setId] = useState(""),
-    [page, setPage] = useState(7),
-    [unit, setUnit] = useState<Unit>("e");
+export default function Year({
+  source,
+  simulation,
+  m,
+  pick,
+}: {
+  source: Data;
+  simulation: boolean;
+  m: number;
+  pick: (month: number) => void;
+}) {
+  const [id, select] = useState("");
+  const [unit, setUnit] = useState<Unit>("e");
   const series = useMemo(
     () =>
       months.map((_, i) => {
+        if (!simulation && i !== m) return null;
         const sums = new Map<string, { e: number; c: number }>();
-        for (const r of month(source, i).rows) {
+        const dataset = simulation ? month(source, i) : source;
+        for (const r of dataset.rows)
           for (const k of ["", r.id]) {
             let v = sums.get(k);
             if (!v) {
@@ -29,50 +36,48 @@ export default function Year({ source }: { source: Data }) {
             v.e += r.e;
             v.c += r.c;
           }
-        }
         return sums;
       }),
-    [source],
+    [source, simulation, m],
   );
-  const data = useMemo(() => month(source, m), [source, m]);
-  const values = series.map((x) => x.get(id)!);
-  const total = values.reduce((s, v) => s + v[unit], 0);
+  const values = series.map((x) => x?.get(id));
+  const total = values.reduce((s, v) => s + (v?.[unit] ?? 0), 0);
   const u = unit === "e" ? "кВт·ч" : "₽";
-  const go = (n: number, key = "") => {
-    setPage(n);
-    setId(key);
-    document.getElementById("month-detail")?.scrollIntoView();
-  };
   return (
     <>
       <div className="between">
-        <div>
-          <h2>Симуляция за 2026 год</h2>
-          <small>
-            Модель квартиры · {devices.length} приборов · 365 дней. Показания
-            сгенерированы отдельно от отчёта.
-          </small>
-        </div>
+        <h2>
+          {simulation
+            ? "Сравнение месяцев · 2026"
+            : "Данные отчёта · " + source.dates[0].slice(0, 4)}
+        </h2>
         <Dropdown
           title="Прибор за год"
           value={id}
-          change={(key) => {
-            setId(key);
-            setPage(key ? 2 : 7);
-          }}
+          change={select}
           options={[
             { label: "Вся квартира", value: "" },
-            ...devices.map((d) => ({ label: d.name, value: d.device_id })),
+            ...source.devices.map((d) => ({
+              label: d.name,
+              value: d.device_id,
+            })),
           ]}
         />
       </div>
       <div className="between">
         <b>
-          За год · {fmt(total)} {u}
+          {simulation ? "За год" : "За дни отчёта"} · {fmt(total)} {u}
         </b>
-        <span>
-          В среднем за месяц · {fmt(total / 12)} {u}
-        </span>
+        {simulation ? (
+          <span>
+            В среднем за месяц · {fmt(total / 12)} {u}
+          </span>
+        ) : (
+          <small>
+            В файле есть данные за {source.dates.length} дн. Остальные месяцы не
+            заполнены.
+          </small>
+        )}
         <div className="switch">
           {(["e", "c"] as Unit[]).map((k) => (
             <button
@@ -86,7 +91,9 @@ export default function Year({ source }: { source: Data }) {
         </div>
       </div>
       <Chart
-        select={setMonth}
+        select={(i) => {
+          if (values[i]) pick(i);
+        }}
         option={{
           grid: { top: 15, left: 0, right: 10, bottom: 0, containLabel: true },
           tooltip: { trigger: "axis", confine: true },
@@ -101,55 +108,31 @@ export default function Year({ source }: { source: Data }) {
               type: "bar",
               name: u,
               barMaxWidth: 56,
-              data: values.map((v, i) => ({
-                value: +v[unit].toFixed(2),
-                itemStyle: {
-                  color: m === i ? "#164da9" : "#94c9f8",
-                  borderRadius: [5, 5, 0, 0],
-                },
-              })),
+              data: values.map((v, i) =>
+                v
+                  ? {
+                      value: +v[unit].toFixed(2),
+                      itemStyle: {
+                        color: m === i ? "#164da9" : "#94c9f8",
+                        borderRadius: [5, 5, 0, 0],
+                      },
+                    }
+                  : null,
+              ),
             },
           ],
         }}
       />
-      <div className="between" id="month-detail">
-        <div className="row">
-          <Dropdown
-            title="Месяц"
-            value={String(m)}
-            change={(x) => setMonth(+x)}
-            options={months.map((label, i) => ({ label, value: String(i) }))}
-          />
-          <b>
-            {fmt(values[m].e)} кВт·ч · {fmt(values[m].c)} ₽
-          </b>
-        </div>
-        <div className="row">
-          <button onClick={() => go(7)}>План квартиры</button>
-          <button onClick={() => go(2)}>Все приборы</button>
-        </div>
+      <div className="between">
+        <b>
+          {months[m]} · {fmt(values[m]!.e)} кВт·ч · {fmt(values[m]!.c)} ₽
+        </b>
+        {simulation && (
+          <small>
+            Нажмите на столбец, чтобы выбрать месяц для всех разделов.
+          </small>
+        )}
       </div>
-      {page === 7 ? (
-        <Apartment key={m} data={data} go={go} />
-      ) : page === 1 ? (
-        <Analysis
-          key={m + id}
-          data={data}
-          initial={id}
-          unit={unit}
-          setUnit={setUnit}
-          go={go}
-        />
-      ) : (
-        <Gallery
-          key={m + id}
-          data={data}
-          id={id}
-          unit={unit}
-          setUnit={setUnit}
-          go={go}
-        />
-      )}
     </>
   );
 }

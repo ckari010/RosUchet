@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { Device, sum, fmt, pct, hour, short } from "../model";
 import { View } from "../charts/types";
 import Consumption from "../charts/Consumption";
-import Heatmap from "../analysis/Heatmap";
+
 import { picture } from "./picture";
 export default function Detail(props: View & { device: Device }) {
   const { device: d, data, go, unit } = props;
@@ -84,12 +84,7 @@ export default function Detail(props: View & { device: Device }) {
           ))}
         </article>
       </section>
-      <Heatmap
-        key={data.dates.join()}
-        dates={data.dates}
-        unit={unit}
-        rows={rows}
-      />
+
       <button className="primary" onClick={() => go(1, d.device_id)}>
         Почасовая аналитика
       </button>

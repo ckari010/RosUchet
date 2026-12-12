@@ -3,7 +3,7 @@ import { Plot, label } from "./types";
 import { fmt, sum, nameOf, pct, colors } from "../model";
 export default function Breakdown({ rows, data, unit, go }: Plot) {
   const total = sum(rows, unit);
-  const parts = data.devices
+  const ranked = data.devices
     .map((d, i) => ({
       id: d.device_id,
       name: nameOf(d),
@@ -13,14 +13,27 @@ export default function Breakdown({ rows, data, unit, go }: Plot) {
       ),
       itemStyle: { color: colors[i % 6] },
     }))
-    .filter((d) => rows.some((r) => r.id === d.id));
+    .filter((d) => rows.some((r) => r.id === d.id))
+    .sort((a, b) => b.value - a.value);
+  const parts = (
+    ranked.length > 6
+      ? [
+          ...ranked.slice(0, 5),
+          {
+            id: "",
+            name: "Прочие (" + (ranked.length - 5) + ")",
+            value: ranked.slice(5).reduce((s, d) => s + d.value, 0),
+          },
+        ]
+      : ranked
+  ).map((d, i) => ({ ...d, itemStyle: { color: colors[i] } }));
   return (
     <article className="distribution">
       <h2>По устройствам</h2>
       <div className="breakdown">
         <div className="ring">
           <Chart
-            select={(i) => go(1, parts[i].id)}
+            select={(i) => go(parts[i].id ? 2 : 1, parts[i].id)}
             option={{
               tooltip: { show: false },
               series: [
@@ -50,7 +63,7 @@ export default function Breakdown({ rows, data, unit, go }: Plot) {
         </div>
         <div className="list">
           {parts.map((d) => (
-            <button key={d.id} onClick={() => go(1, d.id)}>
+            <button key={d.id} onClick={() => go(d.id ? 2 : 1, d.id)}>
               <i style={{ background: d.itemStyle.color }} />
               <span>
                 {d.name}

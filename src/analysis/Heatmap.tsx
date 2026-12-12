@@ -30,14 +30,9 @@ export default function Heatmap({
       return next;
     });
   }
-  const values = dates.map((t) =>
-    Array.from({ length: 24 }, (_, h) =>
-      sum(
-        rows.filter((r) => r.h === h && r.date === t),
-        unit,
-      ),
-    ),
-  );
+  const buckets = new Map(dates.map((t) => [t, Array<number>(24).fill(0)]));
+  for (const r of rows) buckets.get(r.date)![r.h] += r[unit];
+  const values = Array.from(buckets.values());
   const max = Math.max(...values.flat());
   return (
     <article>

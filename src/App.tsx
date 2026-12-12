@@ -10,16 +10,44 @@ import Analysis from "./analysis/Analysis";
 import { useRoute } from "./routes";
 import Advisor from "./advice/Advisor";
 import Events from "./advice/Events";
-import Year from "./year/Year";
+import Year, { months } from "./year/Year";
+import { month } from "./year/generate";
+import Dropdown from "./analysis/Dropdown";
+import { useMemo } from "react";
 import Settings from "./settings/Settings";
 export default function App() {
-  const [source, setData] = useState<Data>(),
+  const [report, setData] = useState<Data>(),
     [unit, setUnit] = useState<Unit>("e"),
     [message, status] = useState(""),
     [input, save] = useState<Input>({});
   const { page, device, navigate } = useRoute();
   const [range, setRange] = useState<string[]>([]);
-  async function load(body: Input) {
+  const [simulation, mode] = useState(
+    () =>
+      localStorage.atomMode !== "file" &&
+      !(
+        !localStorage.atomMode && JSON.parse(localStorage.atomUchet || "{}").csv
+      ),
+  );
+  const [index, setIndex] = useState(() =>
+    Number(localStorage.atomMonth || 11),
+  );
+  const source = useMemo(
+    () => (report && simulation ? month(report, index) : report),
+    [report, simulation, index],
+  );
+  function pick(i: number) {
+    setIndex(i);
+    localStorage.atomMonth = String(i);
+    setRange([]);
+  }
+  function switchMode(sim: boolean) {
+    mode(sim);
+    localStorage.atomMode = sim ? "sim" : "file";
+    setRange([]);
+    if (device) navigate(page);
+  }
+  async function load(body: Input, initial = false) {
     status("Загрузка…");
     try {
       let next: Data;
@@ -35,13 +63,7 @@ export default function App() {
       }
       localStorage.atomUchet = JSON.stringify(body);
       setData(next);
-      setRange((old) =>
-        old.length &&
-        old.every((t) => next.dates.includes(t)) &&
-        body.csv === input.csv
-          ? old
-          : next.dates,
-      );
+      if (!initial && !body.rates) switchMode(false);
       save(body);
 
       status("Загружено показаний · " + next.rows.length);
@@ -52,7 +74,7 @@ export default function App() {
     }
   }
   useEffect(() => {
-    load(JSON.parse(localStorage.atomUchet ?? localStorage.watt ?? "{}"));
+    load(JSON.parse(localStorage.atomUchet ?? localStorage.watt ?? "{}"), true);
   }, []);
   const go: Go = (n, id = "") => {
     navigate(n, id);
@@ -66,29 +88,69 @@ export default function App() {
         {message} <button onClick={() => load({})}>Вернуть пример</button>
       </main>
     );
+  const dates = range.length ? range : source.dates;
+  const active =
+    device && source.devices.some((d) => d.device_id === device) ? device : "";
   const data = {
     ...source,
-    dates: range,
-    rows: source.rows.filter((r) => range.includes(r.date)),
+    dates,
+    rows: source.rows.filter((r) => !range.length || range.includes(r.date)),
     monthEnergy: sum(source.rows),
   };
   const props = { data, go, unit, setUnit };
   return (
     <Shell
-      period={{ dates: range, available: source.dates, apply: setRange }}
+      period={{ dates, available: source.dates, apply: setRange }}
       {...props}
+      controls={
+        <div className="row dataset">
+          <Dropdown
+            title="Источник данных"
+            value={simulation ? "sim" : "file"}
+            change={(v) => switchMode(v === "sim")}
+            options={[
+              { label: "Симуляция · 44 прибора", value: "sim" },
+              {
+                label:
+                  (input.csv ? "Мой файл" : "Отчёт") +
+                  " · " +
+                  report!.devices.length,
+                value: "file",
+              },
+            ]}
+          />
+          {simulation && (
+            <Dropdown
+              title="Месяц"
+              value={String(index)}
+              change={(v) => pick(+v)}
+              options={months.map((label, i) => ({ label, value: String(i) }))}
+            />
+          )}
+        </div>
+      }
       page={page}
     >
       {
         [
           <Overview {...props} />,
-          <Analysis key={device} {...props} initial={device} />,
-          <Gallery {...props} id={device} />,
+          <Analysis
+            key={active + source.meter + index}
+            {...props}
+            initial={active}
+          />,
+          <Gallery {...props} id={active} />,
           <Advisor {...props} />,
-          <Year source={source} />,
+          <Year
+            key={source.meter + simulation}
+            source={source}
+            simulation={simulation}
+            m={simulation ? index : Number(dates[0].slice(5, 7)) - 1}
+            pick={pick}
+          />,
           <Settings {...{ data, input, load, message }} />,
           <Events data={data} />,
-          <Apartment key={range.join()} {...props} />,
+          <Apartment key={dates.join() + source.meter} {...props} />,
         ][page]
       }
     </Shell>

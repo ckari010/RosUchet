@@ -1604,4 +1604,46 @@ main > .banner {
     height: 5cqw;
   }
 }
- .space>div button{font-size:2.5cqw}#month-detail{scroll-margin-top:16px}
+.space > div button {
+  font-size: 2.5cqw;
+}
+#month-detail {
+  scroll-margin-top: 16px;
+}
+section.hourly {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dataset .dropdown + .dropdown {
+  min-width: 135px;
+}
+.dataset .choices {
+  min-width: 100%;
+}
+.dataset .dropdown button {
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  header > .row .dataset {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .dataset .dropdown,
+  .dataset .dropdown + .dropdown {
+    min-width: 0;
+  }
+  .dataset .dropdown button {
+    font-size: 12px;
+    padding: 8px;
+    gap: 3px;
+  }
+  .dataset .choices {
+    font-size: 12px;
+  }
+}
+@media print {
+  .dataset {
+    display: none;
+  }
+}
