@@ -1,4 +1,5 @@
-import { Data, Row, fmt, nameOf, sum } from "../model";
+import { tr } from "../locale";
+import { Data, Row, fmt, rawName, sum } from "../model";
 type Example = {
   date: string;
   h: number;
@@ -22,10 +23,14 @@ export function savings(data: Data) {
   const costs = data.devices
     .map((d) => {
       const rows = grouped.get(d.device_id)!;
-      const name = nameOf(d);
-      const shift = d.shiftable && /стирал|посудомоеч|сушильн/i.test(name);
+      const name = rawName(d);
+      const shift =
+        d.shiftable &&
+        /стирал|посудомоеч|сушильн|washing machine|dishwasher|tumble dryer/i.test(
+          name,
+        );
       const idle =
-        /рабочее место|компьютер|приставка|монитор|принтер|телевизор|акустич|ноутбук/i.test(
+        /рабочее место|компьютер|приставка|монитор|принтер|телевизор|акустич|ноутбук|workstation|computer|console|monitor|printer|television|\btv\b|speakers|laptop/i.test(
           name,
         );
       const examples: Example[] = [];
@@ -85,16 +90,20 @@ export function savings(data: Data) {
       if (money >= 0.005) {
         examples.sort((a, b) => b.money - a.money);
         const desc = shift
-          ? "На ночной тариф можно было перенести " +
+          ? tr("На ночной тариф можно было перенести ") +
             fmt(energy) +
-            " кВт·ч. Подходящих интервалов за период — " +
+            tr(" кВт·ч. Подходящих интервалов за период — ") +
             examples.length +
-            ". Планируйте запуск, только если сможете следить за работой техники."
-          : "Ночью в режиме ожидания прибор израсходовал " +
+            tr(
+              ". Планируйте запуск, только если сможете следить за работой техники.",
+            )
+          : tr("Ночью в режиме ожидания прибор израсходовал ") +
             fmt(energy, 3) +
-            " кВт·ч. Часов ожидания за период — " +
+            tr(" кВт·ч. Часов ожидания за период — ") +
             examples.length +
-            ". Полностью выключайте его после работы, если он не нужен ночью.";
+            tr(
+              ". Полностью выключайте его после работы, если он не нужен ночью.",
+            );
         ideas.push({ id: d.device_id, name, desc, money, shift, examples });
       }
       return { id: d.device_id, name, cost: sum(rows, "c"), energy: sum(rows) };

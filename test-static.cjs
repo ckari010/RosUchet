@@ -61,3 +61,28 @@ assert.ok(
     (e) => e.target === 23 && e.date !== "2026-12-06",
   ),
 );
+const dictionary = require("./src/en.json");
+for (const [ru, en] of Object.entries(dictionary)) {
+  assert.ok(en.trim().length && !/[а-яё]/i.test(en), ru);
+}
+const localeModule = { exports: {} };
+new Function(
+  "module",
+  "require",
+  "localStorage",
+  "window",
+  require("esbuild").buildSync({
+    entryPoints: ["src/locale.ts"],
+    bundle: true,
+    platform: "node",
+    write: false,
+  }).outputFiles[0].text,
+)(localeModule, require, { atomLang: "en" }, {});
+const localization = localeModule.exports;
+assert.equal(localization.tr(" День "), " Day ");
+assert.equal(localization.deviceText("Чайник", "SIM-3"), "Kettle");
+assert.equal(localization.deviceText("Чайник", "USER-1"), "Чайник");
+assert.equal(
+  localization.deviceText("Лампочка 2 · Кухня", "SIM-36"),
+  "Light bulb 2 · Kitchen",
+);

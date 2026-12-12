@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import Chart from "./Chart";
 import { Plot, label } from "./types";
 import { fmt, sum, nameOf, pct, colors } from "../model";
@@ -21,7 +22,7 @@ export default function Breakdown({ rows, data, unit, go }: Plot) {
           ...ranked.slice(0, 5),
           {
             id: "",
-            name: "Прочие (" + (ranked.length - 5) + ")",
+            name: tr("Прочие (") + (ranked.length - 5) + ")",
             value: ranked.slice(5).reduce((s, d) => s + d.value, 0),
           },
         ]
@@ -29,7 +30,7 @@ export default function Breakdown({ rows, data, unit, go }: Plot) {
   ).map((d, i) => ({ ...d, itemStyle: { color: colors[i] } }));
   return (
     <article className="distribution">
-      <h2>По устройствам</h2>
+      <h2>{tr("По устройствам")}</h2>
       <div className="breakdown">
         <div className="ring">
           <Chart

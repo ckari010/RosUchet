@@ -1,3 +1,5 @@
+import DisplayControls from "./DisplayControls";
+import { tr } from "../locale";
 import { House, LayoutGrid } from "lucide-react";
 import DateRange, { Period } from "./DateRange";
 import { ReactNode } from "react";
@@ -37,38 +39,50 @@ export default function Shell({
 }) {
   return (
     <>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("content")?.focus();
+        }}
+      >
+        {tr("К основному содержимому")}
+      </a>
       <aside>
         <div className="brand">
           <span>
             <img src={logo} alt="" />
           </span>
-          АтомУчет
+          {tr("АтомУчет")}
         </div>
+        <DisplayControls />
         <nav>
           {[0, 7, 1, 2, 3, 4, 5].map((i) => {
             const Icon = i === 7 ? House : icons[i];
             return (
               <button
                 key={i}
+                aria-current={page === i ? "page" : undefined}
                 className={page === i ? "active" : ""}
                 onClick={() => go(i)}
               >
                 <Icon />
-                {pages[i]}
+                {tr(pages[i])}
               </button>
             );
           })}
         </nav>
       </aside>
-      <main>
+      <main tabIndex={-1} id="content">
         <header>
-          <h1>{page ? pages[page] : "Обзор энергопотребления"}</h1>
+          <h1>{page ? tr(pages[page]) : tr("Обзор энергопотребления")}</h1>
           <div className="row">
             {controls}
             {page !== 4 && <DateRange {...period} />}
             <button
               className="bell"
-              aria-label="Уведомления"
+              aria-label={tr("Уведомления")}
               onClick={() => go(6)}
             >
               <Bell />

@@ -1,3 +1,4 @@
+import { lang, locale, tr } from "../locale";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { short } from "../model";
@@ -7,7 +8,10 @@ export type Period = {
   apply: (dates: string[]) => void;
 };
 function caption(days: string[]) {
-  if (days.length === 365) return "Весь " + days[0].slice(0, 4) + " год";
+  if (days.length === 365)
+    return lang === "en"
+      ? "Full year " + days[0].slice(0, 4)
+      : tr("Весь ") + days[0].slice(0, 4) + tr(" год");
   return (
     short(days[0]) +
     (days.length > 1 ? " — " + short(days.at(-1)!) : "") +
@@ -83,11 +87,15 @@ export default function DateRange({ available, dates, apply }: Period) {
         {caption(dates)}
       </button>
       {open && (
-        <div role="dialog" aria-label="Выбор периода" className="calendar">
+        <div
+          role="dialog"
+          aria-label={tr("Выбор периода")}
+          className="calendar"
+        >
           <div className="between">
             {months.length > 1 && (
               <button
-                aria-label="Предыдущий месяц"
+                aria-label={tr("Предыдущий месяц")}
                 disabled={!cursor}
                 onClick={() => move(cursor - 1)}
               >
@@ -95,21 +103,21 @@ export default function DateRange({ available, dates, apply }: Period) {
               </button>
             )}
             <b>
-              {first.toLocaleDateString("ru-RU", {
+              {first.toLocaleDateString(locale(), {
                 month: "long",
                 year: "numeric",
               })}
             </b>
             {months.length > 1 && (
               <button
-                aria-label="Следующий месяц"
+                aria-label={tr("Следующий месяц")}
                 disabled={cursor === months.length - 1}
                 onClick={() => move(cursor + 1)}
               >
                 <ChevronRight />
               </button>
             )}
-            <button aria-label="Закрыть" onClick={close}>
+            <button aria-label={tr("Закрыть")} onClick={close}>
               <X />
             </button>
           </div>
@@ -121,7 +129,7 @@ export default function DateRange({ available, dates, apply }: Period) {
                   aria-pressed={cursor === i}
                   onClick={() => move(i)}
                 >
-                  {new Date(t + "01T12:00").toLocaleString("ru", {
+                  {new Date(t + "01T12:00").toLocaleString(locale(), {
                     month: "short",
                   })}
                 </button>
@@ -129,7 +137,15 @@ export default function DateRange({ available, dates, apply }: Period) {
             </div>
           )}
           <div className="week">
-            {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x) => (
+            {[
+              tr("Пн"),
+              lang === "en" ? "Tu" : "Вт",
+              tr("Ср"),
+              tr("Чт"),
+              tr("Пт"),
+              tr("Сб"),
+              tr("Вс"),
+            ].map((x) => (
               <small key={x}>{x}</small>
             ))}
             {Array.from({ length: count }, (_, i) => {
@@ -150,7 +166,9 @@ export default function DateRange({ available, dates, apply }: Period) {
             })}
           </div>
           <small>
-            {anchor ? "Выберите конец или примените один день" : caption(draft)}
+            {anchor
+              ? tr("Выберите конец или примените один день")
+              : caption(draft)}
           </small>
           <div className="between">
             <button
@@ -159,7 +177,7 @@ export default function DateRange({ available, dates, apply }: Period) {
                 start("");
               }}
             >
-              {months.length === 12 ? "Весь год" : "Весь период"}
+              {months.length === 12 ? tr("Весь год") : tr("Весь период")}
             </button>
             {months.length > 1 && (
               <button
@@ -168,7 +186,7 @@ export default function DateRange({ available, dates, apply }: Period) {
                   start("");
                 }}
               >
-                Месяц
+                {tr("Месяц")}
               </button>
             )}
             <button
@@ -178,7 +196,7 @@ export default function DateRange({ available, dates, apply }: Period) {
                 close();
               }}
             >
-              Применить
+              {tr("Применить")}
             </button>
           </div>
         </div>

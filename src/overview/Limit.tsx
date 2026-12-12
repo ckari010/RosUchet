@@ -1,3 +1,4 @@
+import { lang, locale, tr } from "../locale";
 import { ArrowRight } from "lucide-react";
 import { Data, Go, totals, fmt } from "../model";
 
@@ -9,7 +10,7 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
   const day = e ? Math.floor((limit * data.dates.length) / e) + 1 : 0;
   const date = new Date(data.dates[0].slice(0, 8) + "01T12:00");
   date.setDate(day || 1);
-  const when = date.toLocaleDateString("ru-RU", {
+  const when = date.toLocaleDateString(locale(), {
     day: "numeric",
     month: "long",
   });
@@ -19,42 +20,50 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
         <h2>
           {data.multi
             ? over
-              ? "Лимит за период превышен"
-              : "Расход в пределах лимита за период"
+              ? tr("Лимит за период превышен")
+              : tr("Расход в пределах лимита за период")
             : used > limit
-              ? "Месячный лимит уже превышен"
+              ? tr("Месячный лимит уже превышен")
               : over
-                ? "При таком расходе лимит закончится " + when
-                : "Вы укладываетесь в месячный лимит"}
+                ? tr("При таком расходе лимит закончится ") + when
+                : tr("Вы укладываетесь в месячный лимит")}
         </h2>
         <p>
-          {over ? "Сверх лимита" : "Запас до лимита"}{" "}
-          {data.multi ? "за период" : "по прогнозу"} —{" "}
-          <b>{fmt(Math.abs(estimate - limit), 1)} кВт·ч</b>.
+          {over ? tr("Сверх лимита") : tr("Запас до лимита")}{" "}
+          {data.multi ? tr("за период") : tr("по прогнозу")} —{" "}
+          <b>
+            {fmt(Math.abs(estimate - limit), 1)}
+            {tr(" кВт·ч")}
+          </b>
+          .
         </p>
         {go && (
           <div className="row">
             <button className="primary" onClick={() => go(4)}>
-              Сравнить месяцы <ArrowRight />
+              {tr("Сравнить месяцы ")}
+              <ArrowRight />
             </button>
             <button className="advice-link" onClick={() => go(3)}>
-              Посмотреть советы
+              {tr("Посмотреть советы")}
             </button>
           </div>
         )}
       </div>
       <div className="comparison">
         <div>
-          <span>Лимит</span>
+          <span>{tr("Лимит")}</span>
           <div>
             <i
               style={{ width: (100 * limit) / Math.max(estimate, limit) + "%" }}
             />
           </div>
-          <b>{fmt(limit)} кВт·ч</b>
+          <b>
+            {fmt(limit)}
+            {tr(" кВт·ч")}
+          </b>
         </div>
         <div>
-          <span>{data.multi ? "Расход" : "Прогноз"}</span>
+          <span>{data.multi ? tr("Расход") : tr("Прогноз")}</span>
           <div>
             <i
               style={{
@@ -62,7 +71,10 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
               }}
             />
           </div>
-          <b>{fmt(estimate, 1)} кВт·ч</b>
+          <b>
+            {fmt(estimate, 1)}
+            {tr(" кВт·ч")}
+          </b>
         </div>
       </div>
     </article>

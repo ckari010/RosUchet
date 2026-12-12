@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import DeviceIcon from "../devices/DeviceIcon";
 import Compare from "./Compare";
 import Weather from "./Weather";
@@ -22,15 +23,17 @@ export default function Analysis(
   return (
     <>
       <div className="row">
-        {["Потребление", "Сравнение периодов", "Погода"].map((t, i) => (
-          <button
-            key={i}
-            className={tab === i ? "primary" : ""}
-            onClick={() => open(i)}
-          >
-            {t}
-          </button>
-        ))}
+        {[tr("Потребление"), tr("Сравнение периодов"), tr("Погода")].map(
+          (t, i) => (
+            <button
+              key={i}
+              className={tab === i ? "primary" : ""}
+              onClick={() => open(i)}
+            >
+              {t}
+            </button>
+          ),
+        )}
       </div>
       {tab === 1 ? (
         <Compare key={data.dates.join()} data={data} source={props.source} />
@@ -40,20 +43,20 @@ export default function Analysis(
         <>
           <div className="row">
             <Dropdown
-              title="День"
+              title={tr("День")}
               change={setDate}
               value={date}
               options={[
-                { label: "Все дни", value: "" },
+                { label: tr("Все дни"), value: "" },
                 ...data.dates.map((t) => ({ label: short(t), value: t })),
               ]}
             />
             <Dropdown
-              title="Прибор"
+              title={tr("Прибор")}
               change={(v) => props.go(1, v)}
               value={id}
               options={[
-                { label: "Все приборы", value: "" },
+                { label: tr("Все приборы"), value: "" },
                 ...data.devices.map((d) => ({
                   label: nameOf(d),
                   value: d.device_id,
@@ -71,16 +74,16 @@ export default function Analysis(
             unit={unit}
           />
           <article className="scroll">
-            <h2>Расход по приборам</h2>
+            <h2>{tr("Расход по приборам")}</h2>
             <table>
               <thead>
                 <tr>
                   {[
-                    "Устройство",
-                    "День, кВт·ч",
-                    "Ночь, кВт·ч",
-                    "Всего, кВт·ч",
-                    "Стоимость, ₽",
+                    tr("Устройство"),
+                    tr("День, кВт·ч"),
+                    tr("Ночь, кВт·ч"),
+                    tr("Всего, кВт·ч"),
+                    tr("Стоимость, ₽"),
                   ].map((x) => (
                     <th key={x}>{x}</th>
                   ))}

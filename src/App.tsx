@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+import { subscribe, snapshot, lang, tr } from "./locale";
 import { Manual, readManual, storageKey, withManual } from "./devices/manual";
 import Apartment from "./apartment/Apartment";
 import Gallery from "./devices/Gallery";
@@ -17,6 +19,7 @@ import Dropdown from "./analysis/Dropdown";
 import { useMemo } from "react";
 import Settings from "./settings/Settings";
 export default function App() {
+  useSyncExternalStore(subscribe, snapshot);
   const [report, setData] = useState<Data>(),
     [unit, setUnit] = useState<Unit>("e"),
     [message, status] = useState(""),
@@ -40,7 +43,7 @@ export default function App() {
     [base, simulation, custom],
   );
   const count = devices.length + custom.length;
-  const noun = new Intl.PluralRules("ru").select(count);
+  const noun = new Intl.PluralRules(lang).select(count);
   function saveDevice(d: Manual, remove = false) {
     const others = custom.filter((x) => x.device_id !== d.device_id);
     const next = remove ? others : [d, ...others];
@@ -77,7 +80,7 @@ export default function App() {
       if (!initial && !body.rates) switchMode(false);
       save(body);
 
-      status("Показаний в файле · " + next.rows.length);
+      status("Показаний в файле · ");
     } catch {
       status(
         "Проверьте CSV, JSON, тарифы и полноту суток. Не удалось загрузить данные.",
@@ -96,7 +99,8 @@ export default function App() {
   if (!source)
     return (
       <main>
-        {message} <button onClick={() => load({})}>Вернуть пример</button>
+        {tr(message)}{" "}
+        <button onClick={() => load({})}>{tr("Вернуть пример")}</button>
       </main>
     );
   const dates = range.length ? range : source.dates;
@@ -129,25 +133,25 @@ export default function App() {
       controls={
         <div className="row dataset">
           <Dropdown
-            title="Источник данных"
+            title={tr("Источник данных")}
             value={simulation ? "sim" : "file"}
             change={(v) => switchMode(v === "sim")}
             options={[
               {
                 label:
-                  "Симуляция · " +
+                  tr("Симуляция · ") +
                   count +
                   " " +
                   (noun === "one"
-                    ? "прибор"
+                    ? tr("прибор")
                     : noun === "few"
-                      ? "прибора"
-                      : "приборов"),
+                      ? tr("прибора")
+                      : tr("приборов")),
                 value: "sim",
               },
               {
                 label:
-                  (input.csv ? "Мой файл" : "Отчёт") +
+                  (input.csv ? tr("Мой файл") : tr("Отчёт")) +
                   " · " +
                   report!.devices.length,
                 value: "file",
@@ -186,7 +190,17 @@ export default function App() {
             m={multi ? -1 : index}
             pick={pick}
           />,
-          <Settings {...{ data, input, load, message }} />,
+          <Settings
+            {...{
+              data,
+              input,
+              load,
+              message:
+                message === "Показаний в файле · "
+                  ? tr(message) + report!.rows.length
+                  : tr(message),
+            }}
+          />,
           <Events data={data} />,
           <Apartment key={dates.join() + source.meter} {...props} />,
         ][page]

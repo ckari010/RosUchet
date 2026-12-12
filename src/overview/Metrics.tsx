@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import { Zap, Wallet, TrendingUp, Gauge } from "lucide-react";
 import { Data, totals, sum, fmt } from "../model";
 import Chart from "../charts/Chart";
@@ -12,10 +13,10 @@ export default function Metrics({ data }: { data: Data }) {
             <Icon />
             {
               [
-                "Потребление",
-                "Стоимость",
-                data.multi ? "Средний месяц" : "Прогноз на месяц",
-                data.multi ? "Лимит за период" : "Месячный лимит",
+                tr("Потребление"),
+                tr("Стоимость"),
+                data.multi ? tr("Средний месяц") : tr("Прогноз на месяц"),
+                data.multi ? tr("Лимит за период") : tr("Месячный лимит"),
               ][i]
             }
           </div>
@@ -24,17 +25,24 @@ export default function Metrics({ data }: { data: Data }) {
               [e, c, data.multi ? (c * data.rates[2]) / limit : bill, ratio][i],
               [2, 2, 0, 1][i],
             )}{" "}
-            <small>{["кВт·ч", "₽", "₽", "%"][i]}</small>
+            <small>{[tr("кВт·ч"), "₽", "₽", "%"][i]}</small>
           </strong>
           <small>
             {
               [
-                fmt(e / data.dates.length) + " кВт·ч в день",
-                fmt(c / data.dates.length) + " ₽ в день",
+                fmt(e / data.dates.length) + tr(" кВт·ч в день"),
+                fmt(c / data.dates.length) + tr(" ₽ в день"),
                 data.multi
-                  ? fmt((e * data.rates[2]) / limit) + " кВт·ч в месяц"
-                  : "≈ " + fmt(forecast, 0) + " кВт·ч за " + data.days + " дн.",
-                fmt(data.monthEnergy ?? e, 1) + " из " + fmt(limit) + " кВт·ч",
+                  ? fmt((e * data.rates[2]) / limit) + tr(" кВт·ч в месяц")
+                  : "≈ " +
+                    fmt(forecast, 0) +
+                    tr(" кВт·ч за ") +
+                    data.days +
+                    tr(" дн."),
+                fmt(data.monthEnergy ?? e, 1) +
+                  tr(" из ") +
+                  fmt(limit) +
+                  tr(" кВт·ч"),
               ][i]
             }
           </small>

@@ -1,3 +1,4 @@
+import { large, tr } from "../locale";
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { Row, Unit, short, fmt, sum, hour } from "../model";
@@ -21,6 +22,7 @@ export default function Heatmap({
 }) {
   const [hover, set] = useState("");
   const [selected, select] = useState(new Set<string>());
+  const [cursor, focusCell] = useState(0);
   const [offset, slide] = useState(0);
   const picked = useMemo(
     () =>
@@ -41,11 +43,15 @@ export default function Heatmap({
     return Array.from(buckets.values());
   }, [dates, rows, unit]);
   const values = all.slice(offset, offset + 31);
+  const current = cursor < values.length * 24 ? cursor : 0;
   const max = Math.max(...all.flat());
   return (
     <article>
       <div className="between">
-        <h2>Карта нагрузки · {label(unit)}</h2>
+        <h2>
+          {tr("Карта нагрузки · ")}
+          {label(unit)}
+        </h2>
         <div className="scale">
           0{" "}
           {palette.map((c) => (
@@ -57,17 +63,22 @@ export default function Heatmap({
       {dates.length > 31 && (
         <div className="between">
           <button disabled={!offset} onClick={() => slide(offset - 31)}>
-            Назад
+            {tr("Назад")}
           </button>
           {short(dates[offset])} — {short(dates[offset + values.length - 1])}
           <button
             disabled={offset + 31 >= dates.length}
             onClick={() => slide(offset + 31)}
           >
-            Далее
+            {tr("Далее")}
           </button>
         </div>
       )}
+      <small className="key-help">
+        {tr(
+          "Стрелки — перемещение, пробел — выбор, Shift + пробел — добавить или убрать час.",
+        )}
+      </small>
       <div className="heat" onMouseLeave={() => set("")}>
         {[0, 12].map((start) => (
           <div key={start}>
@@ -82,6 +93,7 @@ export default function Heatmap({
                 <span>{short(dates[offset + j])}</span>
                 {a.slice(start, start + 12).map((v, i) => {
                   const key = dates[offset + j] + ":" + (i + start);
+                  const index = j * 24 + i + start;
                   const active = selected.has(key);
                   const text =
                     short(dates[offset + j]) +
@@ -99,7 +111,28 @@ export default function Heatmap({
                       }}
                       aria-label={text}
                       aria-pressed={active}
-                      onFocus={() => set(text)}
+                      data-slot={index}
+                      tabIndex={current === index ? 0 : -1}
+                      onFocus={() => {
+                        set(text);
+                        focusCell(index);
+                      }}
+                      onKeyDown={(e) => {
+                        const delta: Record<string, number> = {
+                          ArrowDown: 24,
+                          ArrowUp: -24,
+                          ArrowRight: 1,
+                          ArrowLeft: -1,
+                        };
+                        if (!Object.hasOwn(delta, e.key)) return;
+                        e.preventDefault();
+                        e.currentTarget
+                          .closest(".heat")
+                          ?.querySelector<HTMLButtonElement>(
+                            '[data-slot="' + (index + delta[e.key]) + '"]',
+                          )
+                          ?.focus();
+                      }}
                       onMouseEnter={() => set(text)}
                       onClick={(e) => {
                         set(text);
@@ -110,7 +143,9 @@ export default function Heatmap({
                         );
                       }}
                     >
-                      {active && <Check aria-hidden="true" />}
+                      {large
+                        ? fmt(v, 2)
+                        : active && <Check aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -122,11 +157,13 @@ export default function Heatmap({
       <div className="between heat-help">
         <small>
           <span className="mouse-tip">
-            <kbd>Shift</kbd> + клик добавляет или убирает час. Обычный клик
-            начинает новый выбор.
+            <kbd>Shift</kbd>
+            {tr(
+              " + клик добавляет или убирает час. Обычный клик начинает новый выбор.",
+            )}
           </span>
           <span className="touch-tip">
-            Касайтесь ячеек, чтобы добавить или убрать часы.
+            {tr("Касайтесь ячеек, чтобы добавить или убрать часы.")}
           </span>
         </small>
         <small>{hover}</small>
@@ -134,8 +171,14 @@ export default function Heatmap({
       <div aria-live="polite">
         {selected.size > 0 && (
           <div className="between heat-total">
-            <span>Выбрано часов · {selected.size}</span>
-            <b>{fmt(sum(picked), 4)} кВт·ч</b>
+            <span>
+              {tr("Выбрано часов · ")}
+              {selected.size}
+            </span>
+            <b>
+              {fmt(sum(picked), 4)}
+              {tr(" кВт·ч")}
+            </b>
             <b>{fmt(sum(picked, "c"))} ₽</b>
             <button
               onClick={() => {
@@ -143,7 +186,7 @@ export default function Heatmap({
                 set("");
               }}
             >
-              Сбросить выбор
+              {tr("Сбросить выбор")}
             </button>
           </div>
         )}

@@ -1,12 +1,9 @@
+import { deviceText, tr } from "../locale";
 import { useMemo, useState } from "react";
 import { Data, fmt, Unit } from "../model";
 
 import Dropdown from "../analysis/Dropdown";
 import Chart from "../charts/Chart";
-export const months =
-  "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь".split(
-    " ",
-  );
 export default function Year({
   source,
   simulation,
@@ -18,6 +15,9 @@ export default function Year({
   m: number;
   pick: (month: number) => void;
 }) {
+  const months = tr(
+    "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь",
+  ).split(" ");
   const [id, select] = useState("");
   const [unit, setUnit] = useState<Unit>("e");
   const series = useMemo(
@@ -43,23 +43,23 @@ export default function Year({
   );
   const values = series.map((x) => x?.get(id));
   const total = values.reduce((s, v) => s + (v?.[unit] ?? 0), 0);
-  const u = unit === "e" ? "кВт·ч" : "₽";
+  const u = unit === "e" ? tr("кВт·ч") : "₽";
   return (
     <>
       <div className="between">
         <h2>
           {simulation
-            ? "Сравнение месяцев · 2026"
-            : "Данные отчёта · " + source.dates[0].slice(0, 4)}
+            ? tr("Сравнение месяцев · 2026")
+            : tr("Данные отчёта · ") + source.dates[0].slice(0, 4)}
         </h2>
         <Dropdown
-          title="Прибор за год"
+          title={tr("Прибор за год")}
           value={id}
           change={select}
           options={[
-            { label: "Вся квартира", value: "" },
+            { label: tr("Вся квартира"), value: "" },
             ...source.devices.map((d) => ({
-              label: d.name,
+              label: deviceText(d.name, d.device_id),
               value: d.device_id,
             })),
           ]}
@@ -67,16 +67,18 @@ export default function Year({
       </div>
       <div className="between">
         <b>
-          {simulation ? "За год" : "За дни отчёта"} · {fmt(total)} {u}
+          {simulation ? tr("За год") : tr("За дни отчёта")} · {fmt(total)} {u}
         </b>
         {simulation ? (
           <span>
-            В среднем за месяц · {fmt(total / 12)} {u}
+            {tr("В среднем за месяц · ")}
+            {fmt(total / 12)} {u}
           </span>
         ) : (
           <small>
-            В файле есть данные за {source.dates.length} дн. Остальные месяцы не
-            заполнены.
+            {tr("В файле есть данные за ")}
+            {source.dates.length}
+            {tr(" дн. Остальные месяцы не заполнены.")}
           </small>
         )}
         <div className="switch">
@@ -86,7 +88,7 @@ export default function Year({
               className={unit === k ? "active" : ""}
               onClick={() => setUnit(k)}
             >
-              {k === "e" ? "кВт·ч" : "₽"}
+              {k === "e" ? tr("кВт·ч") : "₽"}
             </button>
           ))}
         </div>
@@ -127,12 +129,14 @@ export default function Year({
       <div className="between">
         {m >= 0 && (
           <b>
-            {months[m]} · {fmt(values[m]!.e)} кВт·ч · {fmt(values[m]!.c)} ₽
+            {months[m]} · {fmt(values[m]!.e)}
+            {tr(" кВт·ч · ")}
+            {fmt(values[m]!.c)} ₽
           </b>
         )}
         {simulation && (
           <small>
-            Нажмите на столбец, чтобы выбрать месяц для всех разделов.
+            {tr("Нажмите на столбец, чтобы выбрать месяц для всех разделов.")}
           </small>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { deviceText, tr } from "../locale";
 import DeviceEditor, { EditorProps } from "./DeviceEditor";
 import DeviceIcon from "./DeviceIcon";
 import { ArrowUpRight } from "lucide-react";
@@ -35,15 +36,17 @@ export default function Gallery(props: View & EditorProps & { id: string }) {
                 <button key={d.device_id} onClick={() => go(2, d.device_id)}>
                   <span className="between">
                     {props.simulation && d.device_id.startsWith("USER-")
-                      ? "Мой прибор"
+                      ? tr("Мой прибор")
                       : d.device_id}
                     <ArrowUpRight />
                   </span>
                   <DeviceIcon name={d.name} />
-                  <b>{d.name}</b>
-                  <small>{d.zone}</small>
+                  <b>{deviceText(d.name, d.device_id)}</b>
+                  <small>{tr(d.zone)}</small>
                   <span className="between">
-                    {fmt(sum(rows))} кВт·ч <b>{fmt(sum(rows, "c"))} ₽</b>
+                    {fmt(sum(rows))}
+                    {tr(" кВт·ч ")}
+                    <b>{fmt(sum(rows, "c"))} ₽</b>
                   </span>
                 </button>
               );

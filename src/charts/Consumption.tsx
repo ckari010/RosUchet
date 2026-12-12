@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import Chart from "./Chart";
 import { Plot, label } from "./types";
 import { fmt, short, sum, hour, Unit } from "../model";
@@ -27,13 +28,13 @@ export default function Consumption({
   const pos = new Map(data.dates.map((t, i) => [t, Math.floor(i / step)]));
   for (const r of rows) groups[daily ? pos.get(r.date)! : r.h].a.push(r);
   const zones = [
-    { name: "День", color: "#2059be" },
-    { name: "Ночь", color: "#71c6ff" },
+    { name: tr("День"), color: "#2059be" },
+    { name: tr("Ночь"), color: "#71c6ff" },
   ];
   return (
     <article>
       <div className="between">
-        <h2>{daily ? "Динамика потребления" : "По часам суток"}</h2>
+        <h2>{daily ? tr("Динамика потребления") : tr("По часам суток")}</h2>
         <div className="switch">
           {(["e", "c"] as Unit[]).map((u) => (
             <button
@@ -84,7 +85,7 @@ export default function Consumption({
             splitLine: { lineStyle: { type: "dashed", color: "#dbe6f5" } },
           },
           series: zones.map((z, i) => ({
-            name: z.name,
+            name: z.name+" · "+label(unit),
             type: "bar",
             stack: "total",
             barWidth: "55%",

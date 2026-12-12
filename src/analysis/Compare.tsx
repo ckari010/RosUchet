@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import { useState } from "react";
 import DateRange from "../layout/DateRange";
 import Chart from "../charts/Chart";
@@ -17,7 +18,7 @@ export default function Compare({
   const [before, setBefore] = useState(dates.slice(0, n));
   const [after, setAfter] = useState(dates.slice(-n));
   if (dates.length < 2)
-    return <p>В календаре сверху выберите хотя бы два дня.</p>;
+    return <p>{tr("В календаре сверху выберите хотя бы два дня.")}</p>;
   const a = rows.filter((r) => r.date >= before[0] && r.date <= before.at(-1)!),
     b = rows.filter((r) => r.date >= after[0] && r.date <= after.at(-1)!);
   const mean = before.length !== after.length;
@@ -43,28 +44,28 @@ export default function Compare({
     })
     .sort((x, y) => (delta < 0 ? x.diff - y.diff : y.diff - x.diff));
   const lead = parts[0];
-  const unit = mean ? " ₽/день" : " ₽";
+  const unit = mean ? tr(" ₽/день") : " ₽";
   return (
     <>
       <div className="row compareDates">
-        Первый период{" "}
+        {tr("Первый период")}{" "}
         <DateRange available={source.dates} dates={before} apply={setBefore} />
-        Второй период{" "}
+        {tr("Второй период")}{" "}
         <DateRange available={source.dates} dates={after} apply={setAfter} />
       </div>
       {before.some((t) => after.includes(t)) && (
         <small>
-          Периоды пересекаются. Общие дни учитываются в обоих расчётах.
+          {tr("Периоды пересекаются. Общие дни учитываются в обоих расчётах.")}
         </small>
       )}
       <section className="plots">
         <article>
           <h2>
-            {mean ? "Средние расходы за день" : "Расходы за период"}{" "}
+            {mean ? tr("Средние расходы за день") : tr("Расходы за период")}{" "}
             {delta === 0
-              ? "не изменились"
-              : (delta > 0 ? "выросли" : "снизились") +
-                " на " +
+              ? tr("не изменились")
+              : (delta > 0 ? tr("выросли") : tr("снизились")) +
+                tr(" на ") +
                 fmt(Math.abs(delta)) +
                 " ₽"}{" "}
             {first > 0 &&
@@ -78,23 +79,32 @@ export default function Compare({
           </strong>
           {mean && (
             <p>
-              Периоды разной длины, поэтому сравниваем средние за сутки. Всего
-              за первый период — {fmt(sum(a, "c"))} ₽, за второй —{" "}
-              {fmt(sum(b, "c"))} ₽.
+              {tr(
+                "Периоды разной длины, поэтому сравниваем средние за сутки. Всего за первый период — ",
+              )}
+              {fmt(sum(a, "c"))}
+              {tr(" ₽, за второй —")} {fmt(sum(b, "c"))} ₽.
             </p>
           )}
           {delta !== 0 && (
             <p>
-              Больше всего на {delta > 0 ? "рост" : "снижение"} расходов повлиял
-              прибор «{lead.name}». Изменение составило {signed(lead.diff)}
-              {unit}, расход энергии изменился на {signed(lead.energy)} кВт·ч
-              {mean ? " в сутки" : ""}.
+              {tr("Больше всего на ")}
+              {delta > 0 ? tr("рост") : tr("снижение")}
+              {tr(" расходов повлиял прибор «")}
+              {lead.name}
+              {tr("». Изменение составило ")}
+              {signed(lead.diff)}
+              {unit}
+              {tr(", расход энергии изменился на ")}
+              {signed(lead.energy)}
+              {tr(" кВт·ч")}
+              {mean ? tr(" в сутки") : ""}.
             </p>
           )}
-          <p>Как изменились расходы по тарифам</p>
+          <p>{tr("Как изменились расходы по тарифам")}</p>
           {[true, false].map((day) => (
             <div key={String(day)} className="between">
-              <span>{day ? "День" : "Ночь"}</span>
+              <span>{day ? tr("День") : tr("Ночь")}</span>
               <b>
                 {signed(
                   value(
@@ -112,7 +122,10 @@ export default function Compare({
           ))}
         </article>
         <article>
-          <h2>Потребление по часам, кВт·ч{mean ? " в сутки" : ""}</h2>
+          <h2>
+            {tr("Потребление по часам, кВт·ч")}
+            {mean ? tr(" в сутки") : ""}
+          </h2>
           <Chart
             option={{
               color: ["#72bdf3", "#173eaa"],
@@ -131,7 +144,7 @@ export default function Compare({
               },
               yAxis: { type: "value" },
               series: [a, b].map((rs, i) => ({
-                name: i ? "Второй период" : "Первый период",
+                name: i ? tr("Второй период") : tr("Первый период"),
                 type: "line",
                 symbolSize: 5,
                 data: Array.from(
@@ -149,16 +162,19 @@ export default function Compare({
         </article>
       </section>
       <article className="scroll">
-        <h2>Вклад каждого прибора{mean ? " за сутки" : ""}</h2>
+        <h2>
+          {tr("Вклад каждого прибора")}
+          {mean ? tr(" за сутки") : ""}
+        </h2>
         <table>
           <thead>
             <tr>
               {[
-                "Прибор",
-                "Было, ₽",
-                "Стало, ₽",
-                "Разница, ₽",
-                "Разница, кВт·ч",
+                tr("Прибор"),
+                tr("Было, ₽"),
+                tr("Стало, ₽"),
+                tr("Разница, ₽"),
+                tr("Разница, кВт·ч"),
               ].map((t) => (
                 <th key={t}>{t}</th>
               ))}

@@ -1,3 +1,4 @@
+import { deviceText, tr } from "../locale";
 import DeviceIcon from "./DeviceIcon";
 import { ArrowLeft } from "lucide-react";
 import { Device, sum, fmt, pct, hour, short } from "../model";
@@ -14,16 +15,16 @@ export default function Detail(props: View & { device: Device }) {
   const e = sum(rows),
     img = picture(d.name);
   const zones = [
-    ["День", rows.filter((r) => r.day)],
-    ["Ночь", rows.filter((r) => !r.day)],
-    ["Всего", rows],
-    ["Из них в ожидании", idle],
+    [tr("День"), rows.filter((r) => r.day)],
+    [tr("Ночь"), rows.filter((r) => !r.day)],
+    [tr("Всего"), rows],
+    [tr("Из них в ожидании"), idle],
   ] as const;
   return (
     <>
       <button onClick={() => go(2)}>
         <ArrowLeft />
-        Все приборы
+        {tr("Все приборы")}
       </button>
       <div className="row">
         {img ? (
@@ -32,22 +33,26 @@ export default function Detail(props: View & { device: Device }) {
           <DeviceIcon name={d.name} />
         )}
         <div>
-          <h2>{d.name}</h2>
-          {d.zone} ·{" "}
-          {d.device_id.startsWith("USER-") ? "Мой прибор" : d.device_id}
+          <h2>{deviceText(d.name, d.device_id)}</h2>
+          {tr(d.zone)} ·{" "}
+          {d.device_id.startsWith("USER-") ? tr("Мой прибор") : d.device_id}
           <br />
           <small>
-            Номинал {fmt(d.rated_kw)} кВт · Ожидание {fmt(d.standby_w)} Вт ·{" "}
-            {d.shiftable ? "Допускает перенос на ночь" : "Без переноса"}
+            {tr("Номинал ")}
+            {fmt(d.rated_kw)}
+            {tr(" кВт · Ожидание ")}
+            {fmt(d.standby_w)}
+            {tr(" Вт ·")}{" "}
+            {d.shiftable ? tr("Допускает перенос на ночь") : tr("Без переноса")}
           </small>
         </div>
       </div>
       <section className="metrics">
         {[
-          ["Расход", fmt(e) + " кВт·ч"],
-          ["Стоимость", fmt(sum(rows, "c")) + " ₽"],
-          ["Доля расхода", fmt(pct(e, sum(data.rows)), 1) + "%"],
-          ["В среднем за сутки", fmt(e / data.dates.length) + " кВт·ч"],
+          [tr("Расход"), fmt(e) + tr(" кВт·ч")],
+          [tr("Стоимость"), fmt(sum(rows, "c")) + " ₽"],
+          [tr("Доля расхода"), fmt(pct(e, sum(data.rows)), 1) + "%"],
+          [tr("В среднем за сутки"), fmt(e / data.dates.length) + tr(" кВт·ч")],
         ].map(([k, v]) => (
           <div key={k}>
             {k}
@@ -58,13 +63,13 @@ export default function Detail(props: View & { device: Device }) {
       <section className="plots">
         <Consumption {...props} daily rows={rows} />
         <article className="scroll">
-          <h2>За выбранный период</h2>
+          <h2>{tr("За выбранный период")}</h2>
           <table>
             <thead>
               <tr>
-                <th>Режим</th>
-                <th>Часы</th>
-                <th>кВт·ч</th>
+                <th>{tr("Режим")}</th>
+                <th>{tr("Часы")}</th>
+                <th>{tr("кВт·ч")}</th>
                 <th>₽</th>
               </tr>
             </thead>
@@ -80,19 +85,26 @@ export default function Detail(props: View & { device: Device }) {
             </tbody>
           </table>
           <p>
-            Пик · {fmt(peak.p, 4)} кВт — {short(peak.date)}, {hour(peak.h)}
+            {tr("Пик · ")}
+            {fmt(peak.p, 4)}
+            {tr(" кВт — ")}
+            {short(peak.date)}, {hour(peak.h)}
           </p>
-          <b>Аномалии · {alerts.length}</b>
+          <b>
+            {tr("Аномалии · ")}
+            {alerts.length}
+          </b>
           {alerts.map((r) => (
             <div key={r.date + r.h}>
-              {short(r.date)} · {hour(r.h)} — {fmt(r.p, 4)} кВт
+              {short(r.date)} · {hour(r.h)} — {fmt(r.p, 4)}
+              {tr(" кВт")}
             </div>
           ))}
         </article>
       </section>
 
       <button className="primary" onClick={() => go(1, d.device_id)}>
-        Почасовая аналитика
+        {tr("Почасовая аналитика")}
       </button>
     </>
   );

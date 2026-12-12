@@ -1,3 +1,4 @@
+import { deviceText, tr } from "../locale";
 import DeviceIcon from "../devices/DeviceIcon";
 import { Row, Device, Go, fmt } from "../model";
 const rects = [
@@ -87,15 +88,23 @@ export default function Floor({
               onClick={() => choose(i === room ? -1 : i)}
             >
               {name}
-              <span>{fmt(e, 3)} кВт·ч</span>
+              <span>
+                {fmt(e, 3)}
+                {tr(" кВт·ч")}
+              </span>
             </button>
             <div>
               {items.slice(0, items.length > 3 ? 1 : 3).map(({ d, r }) => {
                 return (
                   <button
                     key={r.id}
-                    title={d.name + " · " + fmt(r.p * 1000, 1) + " Вт"}
-                    aria-label={d.name}
+                    title={
+                      deviceText(d.name, d.device_id) +
+                      " · " +
+                      fmt(r.p * 1000, 1) +
+                      tr(" Вт")
+                    }
+                    aria-label={deviceText(d.name, d.device_id)}
                     className={r.standby ? "idle" : "on"}
                     onClick={() => go(2, r.id)}
                   >
@@ -105,7 +114,7 @@ export default function Floor({
               })}
               {items.length > 3 && (
                 <button
-                  aria-label={"Все приборы: " + name}
+                  aria-label={tr("Все приборы: ") + name}
                   onClick={() => choose(i)}
                 >
                   +{items.length - 1}

@@ -1,3 +1,4 @@
+import { lang, locale, tr } from "../locale";
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import Dropdown from "../analysis/Dropdown";
@@ -37,12 +38,17 @@ export default function DeviceEditor({
     start: +start,
     minutes: parse(duration),
     weekdays: days,
-    shiftable: /стирал|сушильн|посудомоеч/i.test(name),
+    shiftable:
+      /стирал|сушильн|посудомоеч|washing machine|dishwasher|tumble dryer/i.test(
+        name,
+      ),
   };
   function commit(remove = false) {
     if (!remove && !valid(d)) {
       fail(
-        "Укажите название, мощность больше нуля, от 1 до 1440 целых минут и дни запуска. Ожидание должно быть меньше рабочей мощности.",
+        tr(
+          "Укажите название, мощность больше нуля, от 1 до 1440 целых минут и дни запуска. Ожидание должно быть меньше рабочей мощности.",
+        ),
       );
       return;
     }
@@ -64,7 +70,9 @@ export default function DeviceEditor({
       show(false);
     } catch {
       fail(
-        "Браузер не смог сохранить изменения. Проверьте доступ к локальному хранилищу.",
+        tr(
+          "Браузер не смог сохранить изменения. Проверьте доступ к локальному хранилищу.",
+        ),
       );
     }
   }
@@ -75,12 +83,12 @@ export default function DeviceEditor({
           {current ? (
             <>
               <Pencil />
-              Изменить прибор
+              {tr("Изменить прибор")}
             </>
           ) : (
             <>
               <Plus />
-              Добавить прибор
+              {tr("Добавить прибор")}
             </>
           )}
         </button>
@@ -89,21 +97,23 @@ export default function DeviceEditor({
             onClick={() => {
               if (
                 window.confirm(
-                  "Удалить «" +
+                  tr("Удалить «") +
                     current.name +
-                    "» и его расчётные показания из симуляции?",
+                    tr("» и его расчётные показания из симуляции?"),
                 )
               )
                 commit(true);
             }}
           >
             <Trash2 />
-            Удалить
+            {tr("Удалить")}
           </button>
         )}
         {!simulation && (
           <small>
-            Новый прибор появится в симуляции. Исходный отчёт сохранится.
+            {tr(
+              "Новый прибор появится в симуляции. Исходный отчёт сохранится.",
+            )}
           </small>
         )}
         {error && <span role="alert">{error}</span>}
@@ -119,47 +129,48 @@ export default function DeviceEditor({
     >
       <h2>
         <DeviceIcon name={name} />
-        {current ? "Изменить прибор" : "Новый прибор"}
+        {current ? tr("Изменить прибор") : tr("Новый прибор")}
       </h2>
       <p>
-        Расписание действует весь 2026 год. Прибор сохранится в этом браузере и
-        войдёт в расчёты симуляции.
+        {tr(
+          "Расписание действует весь 2026 год. Прибор сохранится в этом браузере и войдёт в расчёты симуляции.",
+        )}
       </p>
       <div className="manual-fields">
         <label>
-          Название
+          {tr("Название")}
           <input
             autoFocus
             type="text"
             required
             maxLength={60}
-            placeholder="Например, проектор"
+            placeholder={tr("Например, проектор")}
             value={name}
             onChange={(e) => rename(e.target.value)}
           />
         </label>
         <div>
-          Комната
+          {tr("Комната")}
           <Dropdown
-            title="Комната"
+            title={tr("Комната")}
             value={zone}
             change={room}
-            options={rooms.map((label) => ({ label, value: label }))}
+            options={rooms.map((label) => ({ label: tr(label), value: label }))}
           />
         </div>
         <label>
-          Мощность, Вт
+          {tr("Мощность, Вт")}
           <input
             required
             type="text"
             inputMode="decimal"
-            placeholder="Например, 150"
+            placeholder={tr("Например, 150")}
             value={watts}
             onChange={(e) => power(e.target.value)}
           />
         </label>
         <label>
-          Ожидание, Вт
+          {tr("Ожидание, Вт")}
           <input
             required
             type="text"
@@ -169,9 +180,9 @@ export default function DeviceEditor({
           />
         </label>
         <div>
-          Начало работы
+          {tr("Начало работы")}
           <Dropdown
-            title="Начало работы"
+            title={tr("Начало работы")}
             value={start}
             change={time}
             options={Array.from({ length: 24 }, (_, h) => ({
@@ -181,7 +192,7 @@ export default function DeviceEditor({
           />
         </div>
         <label>
-          Время работы, мин
+          {tr("Время работы, мин")}
           <input
             required
             type="text"
@@ -192,8 +203,16 @@ export default function DeviceEditor({
         </label>
       </div>
       <div className="row weekdays">
-        Дни запуска
-        {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x, i) => (
+        {tr("Дни запуска")}
+        {[
+          tr("Пн"),
+          lang === "en" ? "Tu" : "Вт",
+          tr("Ср"),
+          tr("Чт"),
+          tr("Пт"),
+          tr("Сб"),
+          tr("Вс"),
+        ].map((x, i) => (
           <button
             type="button"
             key={x}
@@ -210,14 +229,14 @@ export default function DeviceEditor({
       </div>
       {valid(d) && (
         <p>
-          За неделю с учётом ожидания ·{" "}
+          {tr("За неделю с учётом ожидания ·")}{" "}
           <b>
             {fmt(
               (d.rated_kw * days.length * d.minutes) / 60 +
                 (d.standby_w / 1000) * (168 - (days.length * d.minutes) / 60),
               3,
             )}{" "}
-            кВт·ч
+            {tr("кВт·ч")}
           </b>
         </p>
       )}
@@ -225,10 +244,10 @@ export default function DeviceEditor({
       <div className="row">
         <button className="primary" type="submit">
           {current
-            ? "Сохранить"
+            ? tr("Сохранить")
             : simulation
-              ? "Добавить"
-              : "Добавить и открыть симуляцию"}
+              ? tr("Добавить")
+              : tr("Добавить и открыть симуляцию")}
         </button>
         <button
           type="button"
@@ -237,7 +256,7 @@ export default function DeviceEditor({
             show(false);
           }}
         >
-          Отмена
+          {tr("Отмена")}
         </button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { deviceText, locale } from "./locale";
 export type Row = {
   date: string;
   h: number;
@@ -29,11 +30,11 @@ export type Data = {
   multi?: boolean;
 };
 export const fmt = (x: number, n = 2) =>
-  x.toLocaleString("ru-RU", { maximumFractionDigits: n });
+  x.toLocaleString(locale(), { maximumFractionDigits: n });
 export const sum = (rs: Row[], key: "e" | "c" | "p" = "e") =>
   rs.reduce((x, r) => x + r[key], 0);
 export const short = (d: string) =>
-  new Date(d + "T12:00").toLocaleDateString("ru", {
+  new Date(d + "T12:00").toLocaleDateString(locale(), {
     day: "numeric",
     month: "short",
   });
@@ -48,7 +49,7 @@ export const pages = [
   "Уведомления",
   "Квартира",
 ];
-export const nameOf = (d: Device) =>
+export const rawName = (d: Device) =>
   d.device_id.startsWith("USER-")
     ? d.name
     : d.name
@@ -56,6 +57,7 @@ export const nameOf = (d: Device) =>
         .split(" (")[0]
         .replace(/^Стиральная$/, "Стиральная машина")
         .replace("Освещение и бытовая мелочь", "Освещение");
+export const nameOf = (d: Device) => deviceText(rawName(d), d.device_id);
 export const pct = (x: number, y: number) => (y ? (100 * x) / y : 0);
 export function totals(data: Data) {
   const {

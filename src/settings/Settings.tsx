@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import Report from "./Report";
 import { Data, Input } from "../model";
 import FileField from "./FileField";
@@ -17,7 +18,7 @@ export default function Settings({
     <>
       <section>
         <article>
-          <h2>Тарифы и лимит</h2>
+          <h2>{tr("Тарифы и лимит")}</h2>
           <form
             key={data.rates.join("-") + message}
             onSubmit={(e) => {
@@ -28,26 +29,29 @@ export default function Settings({
               load({ ...input, rates });
             }}
           >
-            {["День, ₽/кВт·ч", "Ночь, ₽/кВт·ч", "Лимит, кВт·ч"].map((l, i) => (
-              <label key={l}>
-                {l}
-                <input
-                  required
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]+([.,][0-9]+)?"
-                  name="rate"
-                  defaultValue={String(data.rates[i]).replace(".", ",")}
-                />
-              </label>
-            ))}
-            <button className="primary">Пересчитать</button>
+            {[tr("День, ₽/кВт·ч"), tr("Ночь, ₽/кВт·ч"), tr("Лимит, кВт·ч")].map(
+              (l, i) => (
+                <label key={l}>
+                  {l}
+                  <input
+                    required
+                    type="text"
+                    inputMode="decimal"
+                    pattern="[0-9]+([.,][0-9]+)?"
+                    name="rate"
+                    defaultValue={String(data.rates[i]).replace(".", ",")}
+                  />
+                </label>
+              ),
+            )}
+            <button className="primary">{tr("Пересчитать")}</button>
           </form>
         </article>
         <article>
-          <h2>Импорт данных</h2>
+          <h2>{tr("Импорт данных")}</h2>
           <p>
-            Идентификатор счётчика · <b>{data.meter}</b>
+            {tr("Идентификатор счётчика · ")}
+            <b>{data.meter}</b>
           </p>
           <form
             onSubmit={async (e) => {
@@ -59,16 +63,17 @@ export default function Settings({
               });
             }}
           >
-            <FileField title="Показания CSV" ext="csv" />
-            <FileField title="Конфигурация JSON" ext="json" />
+            <FileField title={tr("Показания CSV")} ext="csv" />
+            <FileField title={tr("Конфигурация JSON")} ext="json" />
             <p>
-              Полные сутки одного месяца, UTF-8. Файлы сохраняются в этом
-              браузере.
+              {tr(
+                "Полные сутки одного месяца, UTF-8. Файлы сохраняются в этом браузере.",
+              )}
             </p>
             <div className="row">
-              <button className="primary">Загрузить</button>
+              <button className="primary">{tr("Загрузить")}</button>
               <button type="button" onClick={() => load({})}>
-                Вернуть пример
+                {tr("Вернуть пример")}
               </button>
             </div>
           </form>
@@ -77,7 +82,7 @@ export default function Settings({
       <div role="status">{message}</div>
       <button onClick={() => window.print()}>
         <Printer />
-        Печать отчёта
+        {tr("Печать отчёта")}
       </button>
       <Report data={data} />
     </>

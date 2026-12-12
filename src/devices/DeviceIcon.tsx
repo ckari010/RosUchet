@@ -1,3 +1,4 @@
+import english from "../en.json";
 import {
   mdiFridgeOutline,
   mdiSnowflake,
@@ -70,7 +71,11 @@ const types: [RegExp, string][] = [
   [/домофон/i, mdiDoorbellVideo],
   [/ламп|освещ/i, mdiLightbulbOutline],
 ];
+const aliases = new Map(
+  Object.entries(english).map(([ru, en]) => [en.toLowerCase(), ru]),
+);
 export function iconPath(name: string) {
+  name = aliases.get(name.toLowerCase()) ?? name;
   return (
     types.find(([pattern]) => pattern.test(name))?.[1] ?? mdiPowerPlugOutline
   );

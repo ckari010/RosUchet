@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import { useState } from "react";
 import { Data, short, fmt, sum, nameOf } from "../model";
 import Chart from "../charts/Chart";
@@ -39,33 +40,36 @@ export default function Weather({ data }: { data: Data }) {
   return (
     <>
       <div className="between">
-        <h2>Температура на улице и расход света</h2>
+        <h2>{tr("Температура на улице и расход света")}</h2>
         <Dropdown
-          title="Прибор"
+          title={tr("Прибор")}
           value={id}
           change={choose}
           options={[
-            { label: "Все приборы", value: "" },
+            { label: tr("Все приборы"), value: "" },
             ...devices.map((d) => ({ label: nameOf(d), value: d.device_id })),
           ]}
         />
       </div>
       <div className="row">
         <button className={demo ? "primary" : ""} onClick={() => mode(true)}>
-          Демо
+          {tr("Демо")}
         </button>
         <button className={!demo ? "primary" : ""} onClick={() => mode(false)}>
-          Мои температуры
+          {tr("Мои температуры")}
         </button>
       </div>
       <div>
         {demo ? (
           <b>
-            Температуры смоделированы для примера. Расход взят из выбранного
-            набора данных.
+            {tr(
+              "Температуры смоделированы для примера. Расход взят из выбранного набора данных.",
+            )}
           </b>
         ) : (
-          "Введите среднюю температуру за сутки от −90 до +90 °C в таблице. Значения сохраняются в этом браузере."
+          tr(
+            "Введите среднюю температуру за сутки от −90 до +90 °C в таблице. Значения сохраняются в этом браузере.",
+          )
         )}
       </div>
       <Chart
@@ -81,7 +85,7 @@ export default function Weather({ data }: { data: Data }) {
           },
           xAxis: { type: "category", data: dates.map(short) },
           yAxis: [
-            { type: "value", name: "кВт·ч" },
+            { type: "value", name: tr("кВт·ч") },
             {
               type: "value",
               name: "°C",
@@ -91,14 +95,14 @@ export default function Weather({ data }: { data: Data }) {
           ],
           series: [
             {
-              name: "Расход, кВт·ч",
+              name: tr("Расход, кВт·ч"),
               type: "bar",
               color: "#2059be",
               barMaxWidth: 45,
               data: points.map((p) => +p.e.toFixed(2)),
             },
             {
-              name: "Температура, °C",
+              name: tr("Температура, °C"),
               type: "line",
               color: "#c26113",
               symbolSize: 9,
@@ -111,25 +115,38 @@ export default function Weather({ data }: { data: Data }) {
       <div>
         {cold && warm && cold.temp !== warm.temp ? (
           <>
-            В самый холодный день ({short(cold.t)}, {cold.temp} °C) расход
-            составил <b>{fmt(cold.e)} кВт·ч</b>, в самый тёплый ({short(warm.t)}
-            , {warm.temp} °C) — <b>{fmt(warm.e)} кВт·ч</b>. Разница —{" "}
-            {fmt(Math.abs(cold.e - warm.e))} кВт·ч. На расход могли повлиять и
-            другие факторы.
+            {tr("В самый холодный день (")}
+            {short(cold.t)}, {cold.temp}
+            {tr(" °C) расход составил ")}
+            <b>
+              {fmt(cold.e)}
+              {tr(" кВт·ч")}
+            </b>
+            {tr(", в самый тёплый (")}
+            {short(warm.t)}, {warm.temp} °C) —{" "}
+            <b>
+              {fmt(warm.e)}
+              {tr(" кВт·ч")}
+            </b>
+            {tr(". Разница —")} {fmt(Math.abs(cold.e - warm.e))}
+            {tr(" кВт·ч. На расход могли повлиять и другие факторы.")}
           </>
         ) : (
-          "Для сравнения нужны два дня с разной температурой."
+          tr("Для сравнения нужны два дня с разной температурой.")
         )}
       </div>
       <article className="scroll">
         <table>
           <thead>
             <tr>
-              {["Дата", "Температура, °C", "Расход, кВт·ч", "Сумма, ₽"].map(
-                (x) => (
-                  <th key={x}>{x}</th>
-                ),
-              )}
+              {[
+                tr("Дата"),
+                tr("Температура, °C"),
+                tr("Расход, кВт·ч"),
+                tr("Сумма, ₽"),
+              ].map((x) => (
+                <th key={x}>{x}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -143,7 +160,7 @@ export default function Weather({ data }: { data: Data }) {
                     <input
                       style={{ width: 95 }}
                       type="text"
-                      aria-label={"Температура " + short(p.t)}
+                      aria-label={tr("Температура ") + short(p.t)}
                       placeholder="°C"
                       aria-invalid={!!values[p.t] && p.temp === null}
                       value={values[p.t] || ""}
@@ -154,7 +171,10 @@ export default function Weather({ data }: { data: Data }) {
                       }}
                     />
                   )}
-                  {!demo && values[p.t] && p.temp === null && " Проверьте °C"}
+                  {!demo &&
+                    values[p.t] &&
+                    p.temp === null &&
+                    tr(" Проверьте °C")}
                 </td>
                 <td>{fmt(p.e)}</td>
                 <td>{fmt(p.c)}</td>

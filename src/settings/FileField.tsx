@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import { useState } from "react";
 import { Upload, FileCheck2 } from "lucide-react";
 export default function FileField({
@@ -20,9 +21,9 @@ export default function FileField({
           onChange={(e) => set(e.target.files?.[0]?.name || "")}
         />
         {name ? <FileCheck2 /> : <Upload />}
-        {name ? "Заменить файл" : "Выбрать файл"}
+        {name ? tr("Заменить файл") : tr("Выбрать файл")}
       </span>
-      <small>{name || "Файл не выбран"}</small>
+      <small>{name || tr("Файл не выбран")}</small>
     </label>
   );
 }

@@ -1,16 +1,24 @@
+import { tr } from "../locale";
 import DeviceIcon from "../devices/DeviceIcon";
 import { useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Data, Go, fmt, hour, short, sum, nameOf } from "../model";
 
 import Floor from "./Floor";
-const names = ["Кухня", "Гостиная", "Санузел", "Кабинет", "Общие зоны"];
+
 function zone(s: string) {
   return [/кухн/i, /гостин/i, /санузел|котельн/i, /кабинет|рабоч/i].findIndex(
     (r) => r.test(s),
   );
 }
 export default function Apartment({ data, go }: { data: Data; go: Go }) {
+  const names = [
+    tr("Кухня"),
+    tr("Гостиная"),
+    tr("Санузел"),
+    tr("Кабинет"),
+    tr("Общие зоны"),
+  ];
   const { dates, rows, devices } = data;
   const [room, choose] = useState(-1);
   const last = dates.length * 24 - 1;
@@ -43,16 +51,16 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
     <>
       <div className="between">
         <div>
-          <h2>Потребление по комнатам</h2>
+          <h2>{tr("Потребление по комнатам")}</h2>
           <small>
             {data.meter === "SIM-2026"
-              ? "Симуляция за выбранный час"
-              : "Показания из файла за выбранный час"}
+              ? tr("Симуляция за выбранный час")
+              : tr("Показания из файла за выбранный час")}
           </small>
         </div>
         <div className="row">
           <button
-            aria-label="На час назад"
+            aria-label={tr("На час назад")}
             disabled={!time}
             onClick={() => seek(time - 1)}
           >
@@ -62,14 +70,14 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
             {short(date)} · {hour(h)}
           </b>
           <button
-            aria-label="На час вперёд"
+            aria-label={tr("На час вперёд")}
             disabled={time === last}
             onClick={() => seek(time + 1)}
           >
             <ChevronRight />
           </button>
           <button onClick={() => seek(peak.indexOf(Math.max(...peak)))}>
-            Показать пик
+            {tr("Показать пик")}
           </button>
         </div>
       </div>
@@ -80,7 +88,7 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
           min={0}
           max={last}
           value={time}
-          aria-label="Час на плане"
+          aria-label={tr("Час на плане")}
           aria-valuetext={short(date) + hour(h)}
           style={{ backgroundSize: (time / last) * 100 + "% 6px,100% 6px" }}
           onChange={(e) => seek(+e.target.value)}
@@ -91,31 +99,42 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
         <div>
           <Floor areas={areas} room={room} choose={choose} go={go} />
           <div className="between">
-            <small>Насыщеннее цвет — выше расход за час</small>
-            <small>● Работает　○ Ожидание</small>
+            <small>{tr("Насыщеннее цвет — выше расход за час")}</small>
+            <small>{tr("● Работает ○ Ожидание")}</small>
           </div>
           <p>
             {data.meter === "SIM-2026"
-              ? "Нажмите на комнату, чтобы увидеть все приборы и лампы в ней."
-              : "План условный. Освещение всей квартиры показано отдельно в общих зонах."}
+              ? tr(
+                  "Нажмите на комнату, чтобы увидеть все приборы и лампы в ней.",
+                )
+              : tr(
+                  "План условный. Освещение всей квартиры показано отдельно в общих зонах.",
+                )}
           </p>
         </div>
         <div className="room-panel">
           <div className="between">
-            <h2>{names[room] || "Вся квартира"}</h2>
+            <h2>{names[room] || tr("Вся квартира")}</h2>
             {room >= 0 && (
-              <button onClick={() => choose(-1)}>Вся квартира</button>
+              <button onClick={() => choose(-1)}>{tr("Вся квартира")}</button>
             )}
           </div>
-          <strong>{fmt(sum(selected), 4)} кВт·ч</strong>
-          За час · {fmt(sum(selected, "c"))} ₽
+          <strong>
+            {fmt(sum(selected), 4)}
+            {tr(" кВт·ч")}
+          </strong>
+          {tr("За час · ")}
+          {fmt(sum(selected, "c"))} ₽
           <p>
-            За выбранный период · {fmt(totals[0])} кВт·ч · {fmt(totals[1])} ₽
+            {tr("За выбранный период · ")}
+            {fmt(totals[0])}
+            {tr(" кВт·ч · ")}
+            {fmt(totals[1])} ₽
           </p>
           <div
             className="room-list"
             key={room}
-            aria-label="Приборы комнаты"
+            aria-label={tr("Приборы комнаты")}
             role="region"
             tabIndex={0}
           >
@@ -130,19 +149,20 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
                   {nameOf(d)}
                   <small>
                     {r.alarm
-                      ? "Аномалия"
+                      ? tr("Аномалия")
                       : !r.p
-                        ? "Выключен"
+                        ? tr("Выключен")
                         : r.standby
-                          ? "Ожидание"
-                          : "Работает"}{" "}
-                    · {fmt(r.p * 1000, 1)} Вт
+                          ? tr("Ожидание")
+                          : tr("Работает")}{" "}
+                    · {fmt(r.p * 1000, 1)}
+                    {tr(" Вт")}
                   </small>
                 </span>
                 <ArrowRight />
               </button>
             ))}
-            {!visible.length && <p>Для этой комнаты нет показаний.</p>}
+            {!visible.length && <p>{tr("Для этой комнаты нет показаний.")}</p>}
           </div>
         </div>
       </div>

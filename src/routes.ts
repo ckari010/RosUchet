@@ -1,3 +1,4 @@
+import { lang, tr } from "./locale";
 import { useEffect, useState } from "react";
 import { Go, pages } from "./model";
 import paths from "../routes.json";
@@ -35,8 +36,8 @@ export function useRoute() {
     };
   }, []);
   useEffect(() => {
-    document.title = pages[route.page] + " · АтомУчет";
-  }, [route.page]);
+    document.title = tr(pages[route.page]) + tr(" · АтомУчет");
+  }, [route.page, lang]);
   const navigate: Go = (page, device = "") => {
     const path = href(page, device);
     if (location.pathname + location.hash !== path)
