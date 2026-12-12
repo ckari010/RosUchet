@@ -85,7 +85,7 @@ export default function App() {
       {
         [
           <Overview {...props} />,
-          <Analysis key={range.join() + device} {...props} initial={device} />,
+          <Analysis key={device} {...props} initial={device} />,
           <Gallery {...props} id={device} />,
           <Advisor {...props} />,
           <Simulator data={data} shifts={shifts} change={setShifts} />,

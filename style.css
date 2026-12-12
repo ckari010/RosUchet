@@ -1456,3 +1456,20 @@ main > .banner {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+.compareDates .period {
+  position: relative;
+}
+.compareDates .calendar {
+  left: 0;
+  right: auto;
+}
+@media (max-width: 850px) {
+  .compareDates {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .compareDates .calendar {
+    max-width: 100%;
+  }
+}
