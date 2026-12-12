@@ -1,7 +1,8 @@
+import DeviceIcon from "../devices/DeviceIcon";
 import { useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Data, Go, fmt, hour, short, sum, nameOf } from "../model";
-import { picture } from "../devices/picture";
+
 import Floor from "./Floor";
 const names = ["Кухня", "Гостиная", "Санузел", "Кабинет", "Общие зоны"];
 function zone(s: string) {
@@ -124,7 +125,7 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
                 className="unitline"
                 onClick={() => go(2, r.id)}
               >
-                {picture(d.name) && <img src={picture(d.name)} alt="" />}
+                <DeviceIcon name={d.name} />
                 <span>
                   {nameOf(d)}
                   <small>

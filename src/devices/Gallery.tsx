@@ -1,7 +1,8 @@
-import { ArrowUpRight, PlugZap } from "lucide-react";
+import DeviceIcon from "./DeviceIcon";
+import { ArrowUpRight } from "lucide-react";
 import { View } from "../charts/types";
 import { sum, fmt } from "../model";
-import { picture } from "./picture";
+
 import Detail from "./Detail";
 export default function Gallery(props: View & { id: string }) {
   const { data, go, id } = props;
@@ -14,14 +15,14 @@ export default function Gallery(props: View & { id: string }) {
         <div className="gallery">
           {data.devices.map((d) => {
             const rows = data.rows.filter((r) => r.id === d.device_id);
-            const img = picture(d.name);
+
             return (
               <button key={d.device_id} onClick={() => go(2, d.device_id)}>
                 <span className="between">
                   {d.device_id}
                   <ArrowUpRight />
                 </span>
-                {img ? <img alt="" src={img} /> : <PlugZap />}
+                <DeviceIcon name={d.name} />
                 <b>{d.name}</b>
                 <small>{d.zone}</small>
                 <span className="between">

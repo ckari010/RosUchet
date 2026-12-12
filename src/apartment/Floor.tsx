@@ -1,12 +1,4 @@
-import {
-  Refrigerator,
-  WashingMachine,
-  Heater,
-  AirVent,
-  Monitor,
-  Lightbulb,
-  Plug,
-} from "lucide-react";
+import DeviceIcon from "../devices/DeviceIcon";
 import { Row, Device, Go, fmt } from "../model";
 const rects = [
   [0, 0, 320, 245],
@@ -14,14 +6,6 @@ const rects = [
   [0, 245, 240, 230],
   [400, 245, 280, 230],
   [240, 245, 160, 230],
-];
-const symbols = [
-  Refrigerator,
-  WashingMachine,
-  Heater,
-  AirVent,
-  Monitor,
-  Lightbulb,
 ];
 export default function Floor({
   areas,
@@ -107,17 +91,6 @@ export default function Floor({
             </button>
             <div>
               {items.slice(0, items.length > 3 ? 1 : 3).map(({ d, r }) => {
-                const Icon =
-                  symbols[
-                    [
-                      /холод/i,
-                      /стирал/i,
-                      /котёл|водонагрев/i,
-                      /сплит/i,
-                      /рабоч/i,
-                      /освещ/i,
-                    ].findIndex((x) => x.test(d.name))
-                  ] || Plug;
                 return (
                   <button
                     key={r.id}
@@ -126,7 +99,7 @@ export default function Floor({
                     className={r.standby ? "idle" : "on"}
                     onClick={() => go(2, r.id)}
                   >
-                    <Icon />
+                    <DeviceIcon name={d.name} />
                   </button>
                 );
               })}

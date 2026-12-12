@@ -1,3 +1,4 @@
+import DeviceIcon from "./DeviceIcon";
 import { ArrowLeft } from "lucide-react";
 import { Device, sum, fmt, pct, hour, short } from "../model";
 import { View } from "../charts/types";
@@ -25,7 +26,11 @@ export default function Detail(props: View & { device: Device }) {
         Все приборы
       </button>
       <div className="row">
-        {img && <img src={img} alt="" width="90" />}
+        {img ? (
+          <img src={img} alt="" width="90" />
+        ) : (
+          <DeviceIcon name={d.name} />
+        )}
         <div>
           <h2>{d.name}</h2>
           {d.zone} · {d.device_id}

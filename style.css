@@ -1661,3 +1661,20 @@ section.hourly {
 .month-jump {display:grid; grid-template-columns:repeat(6,1fr)}
 .month-jump button {padding:4px; font-size:12px}
 .month-jump button[aria-pressed=true] {background:#1553ac;color:white}
+.device-icon {width:23px;height:23px;flex-shrink:0;vertical-align:middle;color:#2059ae;margin-right:8px}
+.gallery button > .device-icon {width:88px;height:88px;align-self:center;margin:14px 0 22px}
+.space button .device-icon {width:2.5cqw;height:2.5cqw;color:inherit;margin:0}
+.unitline .device-icon {margin:0 6px;width:28px;height:32px}
+.row > .device-icon {width:68px;height:68px}
+.saving-head {display:grid;grid-template-columns:1fr 1fr;gap:32px;border-bottom:1px solid var(--line);padding-bottom:18px;margin:10px 0 30px}
+.saving-head strong {font-size:clamp(28px,3vw,42px);color:#1755ae;display:block;margin:10px 0}
+.saving-head button,.saving-line button {padding:6px 0;border:none;color:#1755ae}
+.saving-line {display:grid;grid-template-columns:44px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--line)}
+.saving-line > .device-icon {width:30px;height:30px}
+.saving-line h3,.saving-line b {font-size:18px;margin:0}
+.saving-line b {color:#1856ab;white-space:nowrap}
+.saving-line .row {margin-top:8px;align-items:baseline}
+.saving-line summary {cursor:pointer;color:#1755ae;font-weight:600}
+.saving-line details[open] {width:100%}
+.advice p {max-width:90ch;line-height:1.55}
+@media(max-width:720px){.saving-head{grid-template-columns:1fr;gap:22px}.saving-line{grid-template-columns:35px minmax(0,1fr)}.space button .device-icon{width:3.3cqw;height:3.3cqw}}

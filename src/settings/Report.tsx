@@ -1,4 +1,5 @@
-import { Data, short, options, fmt, sum, nameOf } from "../model";
+import { savings } from "../advice/savings";
+import { Data, short, fmt, sum, nameOf } from "../model";
 import Metrics from "../overview/Metrics";
 import Events from "../advice/Events";
 export default function Report({ data }: { data: Data }) {
@@ -21,7 +22,7 @@ export default function Report({ data }: { data: Data }) {
       </article>
       <article>
         <h2>Возможности экономии за период</h2>
-        {options(data).map((o, i) => (
+        {savings(data).ideas.map((o, i) => (
           <p key={i}>
             {o.name} · {o.desc} · до {fmt(o.money)} ₽
           </p>

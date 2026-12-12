@@ -1,3 +1,4 @@
+import DeviceIcon from "../devices/DeviceIcon";
 import { Data, Row, sum, fmt, nameOf, short, hour } from "../model";
 
 export default function Events({ data }: { data: Data }) {
@@ -26,6 +27,7 @@ export default function Events({ data }: { data: Data }) {
               <h3>
                 {short(x.t)} · {hour(x.h)} — {fmt(x.p, 3)} кВт
               </h3>
+              <DeviceIcon name={name(x.top)} />
               Основная нагрузка · {name(x.top)} ({fmt(x.top.p)} кВт)
             </div>
           ))}
@@ -37,6 +39,7 @@ export default function Events({ data }: { data: Data }) {
               <h3>
                 {short(r.date)} · {hour(r.h)} — {fmt(r.p)} кВт
               </h3>
+              <DeviceIcon name={name(r)} />
               {name(r)}
             </div>
           ))}

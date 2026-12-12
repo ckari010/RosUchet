@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",

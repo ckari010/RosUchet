@@ -28,3 +28,36 @@ for (const input of [
   assert.deepEqual(mod.exports.analyze(input, config, csv), expected);
 }
 console.log("Browser and Python results match");
+const savingsModule = { exports: {} };
+new Function(
+  "module",
+  "require",
+  require("esbuild").buildSync({
+    entryPoints: ["src/advice/savings.ts"],
+    bundle: true,
+    platform: "node",
+    write: false,
+  }).outputFiles[0].text,
+)(savingsModule, require);
+const { savings } = savingsModule.exports;
+const report = mod.exports.analyze({}, config, csv);
+const results = savings(report);
+console.log(results.ideas.map((x) => [x.name, x.money, x.examples[0]]));
+assert.ok(results.total > 0 && results.total < results.bill);
+assert.ok(results.ideas.filter((x) => x.shift).every((x) => x.id === "DEV-03"));
+for (const rates of [
+  [5, 5, 420],
+  [4, 6, 420],
+])
+  assert.ok(
+    !savings(mod.exports.analyze({ rates }, config, csv)).ideas.some(
+      (x) => x.shift,
+    ),
+  );
+assert.equal(savings({ ...report, rows: [] }).total, 0);
+assert.equal(results.total.toFixed(2), "25.71");
+assert.ok(
+  results.ideas[0].examples.every(
+    (e) => e.target === 23 && e.date !== "2026-12-06",
+  ),
+);

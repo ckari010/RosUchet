@@ -1,3 +1,4 @@
+import DeviceIcon from "../devices/DeviceIcon";
 import Compare from "./Compare";
 import Weather from "./Weather";
 import Dropdown from "./Dropdown";
@@ -92,7 +93,10 @@ export default function Analysis(
                     const a = rows.filter((r) => r.id === d.device_id);
                     return (
                       <tr key={d.device_id}>
-                        <td>{nameOf(d)}</td>
+                        <td>
+                          <DeviceIcon name={d.name} />
+                          {nameOf(d)}
+                        </td>
                         <td>{fmt(sum(a.filter((r) => r.day)))}</td>
                         <td>{fmt(sum(a.filter((r) => !r.day)))}</td>
                         <td>{fmt(sum(a))}</td>
