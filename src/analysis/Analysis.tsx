@@ -3,11 +3,13 @@ import Weather from "./Weather";
 import Dropdown from "./Dropdown";
 import { useState } from "react";
 import { View } from "../charts/types";
-import { short, nameOf, sum, fmt } from "../model";
+import { Data, short, nameOf, sum, fmt } from "../model";
 import Consumption from "../charts/Consumption";
 
 import Heatmap from "./Heatmap";
-export default function Analysis(props: View & { initial: string }) {
+export default function Analysis(
+  props: View & { initial: string; source: Data },
+) {
   const [tab, open] = useState(0);
   const { data, unit, initial } = props;
   const [selectedDate, setDate] = useState(""),
@@ -30,7 +32,7 @@ export default function Analysis(props: View & { initial: string }) {
         ))}
       </div>
       {tab === 1 ? (
-        <Compare key={data.dates.join()} data={data} />
+        <Compare key={data.dates.join()} data={data} source={props.source} />
       ) : tab === 2 ? (
         <Weather data={data} />
       ) : (
@@ -62,7 +64,7 @@ export default function Analysis(props: View & { initial: string }) {
             <Consumption {...props} rows={rows} />
           </section>
           <Heatmap
-            key={date + ":" + id}
+            key={data.dates.join() + date + ":" + id}
             dates={date ? [date] : data.dates}
             rows={rows}
             unit={unit}

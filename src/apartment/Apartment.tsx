@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Data, Go, fmt, hour, short, sum, nameOf } from "../model";
 import { picture } from "../devices/picture";
@@ -27,9 +27,17 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
   });
   const visible = units.filter((u) => room === -1 || u.z === room);
   const selected = visible.map((u) => u.r);
-  const period = rows.filter((r) => visible.some((u) => u.r.id === r.id));
-  const peak = Array(dates.length * 24).fill(0);
-  for (const r of rows) peak[dates.indexOf(r.date) * 24 + r.h] += r.p;
+  const totals = useMemo(() => {
+    const ids = new Set(visible.map((u) => u.r.id));
+    const period = room === -1 ? rows : rows.filter((r) => ids.has(r.id));
+    return [sum(period), sum(period, "c")];
+  }, [rows, room]);
+  const peak = useMemo(() => {
+    const positions = new Map(dates.map((t, i) => [t, i * 24]));
+    const peak = Array(dates.length * 24).fill(0);
+    for (const r of rows) peak[positions.get(r.date)! + r.h] += r.p;
+    return peak;
+  }, [rows, dates]);
   return (
     <>
       <div className="between">
@@ -91,7 +99,7 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
               : "План условный. Освещение всей квартиры показано отдельно в общих зонах."}
           </p>
         </div>
-        <div>
+        <div className="room-panel">
           <div className="between">
             <h2>{names[room] || "Вся квартира"}</h2>
             {room >= 0 && (
@@ -101,29 +109,40 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
           <strong>{fmt(sum(selected), 4)} кВт·ч</strong>
           За час · {fmt(sum(selected, "c"))} ₽
           <p>
-            За выбранный период · {fmt(sum(period))} кВт·ч ·{" "}
-            {fmt(sum(period, "c"))} ₽
+            За выбранный период · {fmt(totals[0])} кВт·ч · {fmt(totals[1])} ₽
           </p>
-          {visible.map(({ d, r }) => (
-            <button key={r.id} className="unitline" onClick={() => go(2, r.id)}>
-              {picture(d.name) && <img src={picture(d.name)} alt="" />}
-              <span>
-                {nameOf(d)}
-                <small>
-                  {r.alarm
-                    ? "Аномалия"
-                    : !r.p
-                      ? "Выключен"
-                      : r.standby
-                        ? "Ожидание"
-                        : "Работает"}{" "}
-                  · {fmt(r.p * 1000, 1)} Вт
-                </small>
-              </span>
-              <ArrowRight />
-            </button>
-          ))}
-          {!visible.length && <p>Для этой комнаты нет показаний.</p>}
+          <div
+            className="room-list"
+            key={room}
+            aria-label="Приборы комнаты"
+            role="region"
+            tabIndex={0}
+          >
+            {visible.map(({ d, r }) => (
+              <button
+                key={r.id}
+                className="unitline"
+                onClick={() => go(2, r.id)}
+              >
+                {picture(d.name) && <img src={picture(d.name)} alt="" />}
+                <span>
+                  {nameOf(d)}
+                  <small>
+                    {r.alarm
+                      ? "Аномалия"
+                      : !r.p
+                        ? "Выключен"
+                        : r.standby
+                          ? "Ожидание"
+                          : "Работает"}{" "}
+                    · {fmt(r.p * 1000, 1)} Вт
+                  </small>
+                </span>
+                <ArrowRight />
+              </button>
+            ))}
+            {!visible.length && <p>Для этой комнаты нет показаний.</p>}
+          </div>
         </div>
       </div>
     </>

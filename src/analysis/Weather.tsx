@@ -10,16 +10,26 @@ export default function Weather({ data }: { data: Data }) {
     JSON.parse(localStorage.getItem(key) || "{}"),
   );
   const [demo, mode] = useState(!dates.some((t) => values[t]));
+  const daily = new Map(dates.map((t) => [t, { e: 0, c: 0 }]));
+  for (const r of rows)
+    if (!id || r.id === id) {
+      const d = daily.get(r.date)!;
+      d.e += r.e;
+      d.c += r.c;
+    }
   const points = dates.map((t) => {
     const day = Number(t.slice(-2));
     const v = values[t]?.trim().replace(",", ".");
     const temp = demo
-      ? [-3, -6, -2, 1, -1, -8, -5][(day - 1) % 7]
+      ? data.meter === "SIM-2026"
+        ? [-8, -6, 0, 9, 16, 20, 23, 21, 15, 8, 1, -5][+t.slice(5, 7) - 1] +
+          Math.round(4 * Math.sin(day * 1.7))
+        : [-3, -6, -2, 1, -1, -8, -5][(day - 1) % 7]
       : v && Number.isFinite(+v) && Math.abs(+v) <= 90
         ? +v
         : null;
-    const a = rows.filter((r) => r.date === t && (!id || r.id === id));
-    return { t, temp, e: sum(a), c: sum(a, "c") };
+
+    return { t, temp, ...daily.get(t)! };
   });
   const valid = points
     .filter((p) => p.temp !== null)
@@ -50,7 +60,10 @@ export default function Weather({ data }: { data: Data }) {
       </div>
       <div>
         {demo ? (
-          <b>Температуры смоделированы для примера. Расход взят из отчёта.</b>
+          <b>
+            Температуры смоделированы для примера. Расход взят из выбранного
+            набора данных.
+          </b>
         ) : (
           "Введите среднюю температуру за сутки от −90 до +90 °C в таблице. Значения сохраняются в этом браузере."
         )}

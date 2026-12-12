@@ -10,8 +10,8 @@ import Analysis from "./analysis/Analysis";
 import { useRoute } from "./routes";
 import Advisor from "./advice/Advisor";
 import Events from "./advice/Events";
-import Year, { months } from "./year/Year";
-import { month } from "./year/generate";
+import Year from "./year/Year";
+import { year } from "./year/generate";
 import Dropdown from "./analysis/Dropdown";
 import { useMemo } from "react";
 import Settings from "./settings/Settings";
@@ -29,17 +29,12 @@ export default function App() {
         !localStorage.atomMode && JSON.parse(localStorage.atomUchet || "{}").csv
       ),
   );
-  const [index, setIndex] = useState(() =>
-    Number(localStorage.atomMonth || 11),
-  );
   const source = useMemo(
-    () => (report && simulation ? month(report, index) : report),
-    [report, simulation, index],
+    () => (report && simulation ? year(report) : report),
+    [report, simulation],
   );
   function pick(i: number) {
-    setIndex(i);
-    localStorage.atomMonth = String(i);
-    setRange([]);
+    setRange(source!.dates.filter((t) => +t.slice(5, 7) === i + 1));
   }
   function switchMode(sim: boolean) {
     mode(sim);
@@ -66,7 +61,7 @@ export default function App() {
       if (!initial && !body.rates) switchMode(false);
       save(body);
 
-      status("Загружено показаний · " + next.rows.length);
+      status("Показаний в файле · " + next.rows.length);
     } catch {
       status(
         "Проверьте CSV, JSON, тарифы и полноту суток. Не удалось загрузить данные.",
@@ -89,13 +84,26 @@ export default function App() {
       </main>
     );
   const dates = range.length ? range : source.dates;
+  const index = +dates[0].slice(5, 7) - 1;
+  const multi = dates[0].slice(0, 7) !== dates.at(-1)!.slice(0, 7);
   const active =
     device && source.devices.some((d) => d.device_id === device) ? device : "";
   const data = {
     ...source,
     dates,
-    rows: source.rows.filter((r) => !range.length || range.includes(r.date)),
-    monthEnergy: sum(source.rows),
+    days: simulation
+      ? multi
+        ? dates.length
+        : new Date(2026, index + 1, 0).getDate()
+      : source.days,
+    multi,
+    rows:
+      dates.length === source.dates.length
+        ? source.rows
+        : source.rows.filter(
+            (r) => r.date >= dates[0] && r.date <= dates.at(-1)!,
+          ),
+    monthEnergy: simulation ? undefined : sum(source.rows),
   };
   const props = { data, go, unit, setUnit };
   return (
@@ -119,14 +127,6 @@ export default function App() {
               },
             ]}
           />
-          {simulation && (
-            <Dropdown
-              title="Месяц"
-              value={String(index)}
-              change={(v) => pick(+v)}
-              options={months.map((label, i) => ({ label, value: String(i) }))}
-            />
-          )}
         </div>
       }
       page={page}
@@ -135,9 +135,10 @@ export default function App() {
         [
           <Overview {...props} />,
           <Analysis
-            key={active + source.meter + index}
+            key={active + source.meter}
             {...props}
             initial={active}
+            source={source}
           />,
           <Gallery {...props} id={active} />,
           <Advisor {...props} />,
@@ -145,7 +146,7 @@ export default function App() {
             key={source.meter + simulation}
             source={source}
             simulation={simulation}
-            m={simulation ? index : Number(dates[0].slice(5, 7)) - 1}
+            m={multi ? -1 : index}
             pick={pick}
           />,
           <Settings {...{ data, input, load, message }} />,

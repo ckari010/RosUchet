@@ -17,20 +17,25 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
     <article className="outlook">
       <div>
         <h2>
-          {used > limit
-            ? "Месячный лимит уже превышен"
-            : over
-              ? "При таком расходе лимит закончится " + when
-              : "Вы укладываетесь в месячный лимит"}
+          {data.multi
+            ? over
+              ? "Лимит за период превышен"
+              : "Расход в пределах лимита за период"
+            : used > limit
+              ? "Месячный лимит уже превышен"
+              : over
+                ? "При таком расходе лимит закончится " + when
+                : "Вы укладываетесь в месячный лимит"}
         </h2>
         <p>
-          {over ? "Сверх лимита" : "Запас до лимита"} по прогнозу —{" "}
+          {over ? "Сверх лимита" : "Запас до лимита"}{" "}
+          {data.multi ? "за период" : "по прогнозу"} —{" "}
           <b>{fmt(Math.abs(estimate - limit), 1)} кВт·ч</b>.
         </p>
         {go && (
           <div className="row">
             <button className="primary" onClick={() => go(4)}>
-              Симуляция за год <ArrowRight />
+              Сравнить месяцы <ArrowRight />
             </button>
             <button className="advice-link" onClick={() => go(3)}>
               Посмотреть советы
@@ -49,7 +54,7 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
           <b>{fmt(limit)} кВт·ч</b>
         </div>
         <div>
-          <span>Прогноз</span>
+          <span>{data.multi ? "Расход" : "Прогноз"}</span>
           <div>
             <i
               style={{

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Data, fmt, Unit } from "../model";
-import { month } from "./generate";
+
 import Dropdown from "../analysis/Dropdown";
 import Chart from "../charts/Chart";
 export const months =
@@ -25,17 +25,18 @@ export default function Year({
       months.map((_, i) => {
         if (!simulation && i !== m) return null;
         const sums = new Map<string, { e: number; c: number }>();
-        const dataset = simulation ? month(source, i) : source;
+        const dataset = source;
         for (const r of dataset.rows)
-          for (const k of ["", r.id]) {
-            let v = sums.get(k);
-            if (!v) {
-              v = { e: 0, c: 0 };
-              sums.set(k, v);
+          if (+r.date.slice(5, 7) === i + 1)
+            for (const k of ["", r.id]) {
+              let v = sums.get(k);
+              if (!v) {
+                v = { e: 0, c: 0 };
+                sums.set(k, v);
+              }
+              v.e += r.e;
+              v.c += r.c;
             }
-            v.e += r.e;
-            v.c += r.c;
-          }
         return sums;
       }),
     [source, simulation, m],
@@ -124,9 +125,11 @@ export default function Year({
         }}
       />
       <div className="between">
-        <b>
-          {months[m]} · {fmt(values[m]!.e)} кВт·ч · {fmt(values[m]!.c)} ₽
-        </b>
+        {m >= 0 && (
+          <b>
+            {months[m]} · {fmt(values[m]!.e)} кВт·ч · {fmt(values[m]!.c)} ₽
+          </b>
+        )}
         {simulation && (
           <small>
             Нажмите на столбец, чтобы выбрать месяц для всех разделов.

@@ -1,20 +1,23 @@
 import { Data, Row, sum, fmt, nameOf, short, hour } from "../model";
-import Limit from "../overview/Limit";
+
 export default function Events({ data }: { data: Data }) {
   const { dates, rows, devices } = data;
-  const peaks = dates
-    .flatMap((t) =>
-      Array.from({ length: 24 }, (_, h) => {
-        const a = rows.filter((r) => r.date === t && r.h === h);
-        return { t, h, p: sum(a, "p"), top: a.sort((x, y) => y.p - x.p)[0] };
-      }),
-    )
-    .sort((a, b) => b.p - a.p);
+  const slots = new Map<
+    string,
+    { t: string; h: number; p: number; top: Row }
+  >();
+  for (const r of rows) {
+    const k = r.date + ":" + r.h;
+    const slot = slots.get(k) ?? { t: r.date, h: r.h, p: 0, top: r };
+    slot.p += r.p;
+    if (r.p > slot.top.p) slot.top = r;
+    slots.set(k, slot);
+  }
+  const peaks = Array.from(slots.values()).sort((a, b) => b.p - a.p);
   const name = (r: Row) => nameOf(devices.find((d) => d.device_id === r.id)!);
   const alarms = rows.filter((r) => r.alarm);
   return (
     <>
-      <Limit data={data} />
       <section>
         <article>
           <h2>Пиковые часы</h2>

@@ -13,3 +13,13 @@ const months=Array.from({length:12},(_,i)=>{
 })
 assert.equal(count,365*24*devices.length)
 console.log(devices.length,count,months.map(Math.round))
+const annual=mod.exports.year({hours:[7,23],rates:[6.4,2.85,420]})
+assert.equal(annual.dates.length,365)
+assert.equal(annual.rows.length,count)
+assert.ok(Math.abs(annual.rows.reduce((s,r)=>s+r.e,0)-months.reduce((a,b)=>a+b))<1e-6)
+for(const name of ["Чайник","Тостер"]){
+ const id=devices.find(d=>d.name===name).device_id
+ const starts=annual.rows.filter(r=>r.id===id&&!r.standby)
+ assert.ok(new Set(starts.map(r=>r.h)).size>=5)
+ assert.ok(new Set(starts.map(r=>r.date)).size<365)
+}

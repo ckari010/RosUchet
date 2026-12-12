@@ -8,15 +8,24 @@ export default function Consumption({
   setUnit,
   daily,
 }: Plot) {
-  const groups = daily
-    ? data.dates.map((t) => ({
-        x: short(t),
-        a: rows.filter((r) => r.date === t),
-      }))
-    : Array.from({ length: 24 }, (_, h) => ({
-        x: hour(h),
-        a: rows.filter((r) => r.h === h),
-      }));
+  const step = daily ? Math.ceil(data.dates.length / 45) : 1;
+  const groups: { x: string; a: typeof rows }[] = daily
+    ? data.dates
+        .filter((_, i) => i % step === 0)
+        .map((t, i) => ({
+          x:
+            short(t) +
+            (step > 1
+              ? " – " +
+                short(
+                  data.dates[Math.min(data.dates.length, (i + 1) * step) - 1],
+                )
+              : ""),
+          a: [],
+        }))
+    : Array.from({ length: 24 }, (_, h) => ({ x: hour(h), a: [] }));
+  const pos = new Map(data.dates.map((t, i) => [t, Math.floor(i / step)]));
+  for (const r of rows) groups[daily ? pos.get(r.date)! : r.h].a.push(r);
   const zones = [
     { name: "День", color: "#2059be" },
     { name: "Ночь", color: "#71c6ff" },

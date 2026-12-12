@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { Row, Unit, short, fmt, sum, hour } from "../model";
 import { label } from "../charts/types";
@@ -21,7 +21,12 @@ export default function Heatmap({
 }) {
   const [hover, set] = useState("");
   const [selected, select] = useState(new Set<string>());
-  const picked = rows.filter((r) => selected.has(r.date + ":" + r.h));
+  const [offset, slide] = useState(0);
+  const picked = useMemo(
+    () =>
+      selected.size ? rows.filter((r) => selected.has(r.date + ":" + r.h)) : [],
+    [rows, selected],
+  );
   function toggle(key: string, multiple: boolean) {
     select((previous) => {
       if (!multiple) return new Set([key]);
@@ -30,10 +35,13 @@ export default function Heatmap({
       return next;
     });
   }
-  const buckets = new Map(dates.map((t) => [t, Array<number>(24).fill(0)]));
-  for (const r of rows) buckets.get(r.date)![r.h] += r[unit];
-  const values = Array.from(buckets.values());
-  const max = Math.max(...values.flat());
+  const all = useMemo(() => {
+    const buckets = new Map(dates.map((t) => [t, Array<number>(24).fill(0)]));
+    for (const r of rows) buckets.get(r.date)![r.h] += r[unit];
+    return Array.from(buckets.values());
+  }, [dates, rows, unit]);
+  const values = all.slice(offset, offset + 31);
+  const max = Math.max(...all.flat());
   return (
     <article>
       <div className="between">
@@ -46,6 +54,20 @@ export default function Heatmap({
           {fmt(max)}
         </div>
       </div>
+      {dates.length > 31 && (
+        <div className="between">
+          <button disabled={!offset} onClick={() => slide(offset - 31)}>
+            Назад
+          </button>
+          {short(dates[offset])} — {short(dates[offset + values.length - 1])}
+          <button
+            disabled={offset + 31 >= dates.length}
+            onClick={() => slide(offset + 31)}
+          >
+            Далее
+          </button>
+        </div>
+      )}
       <div className="heat" onMouseLeave={() => set("")}>
         {[0, 12].map((start) => (
           <div key={start}>
@@ -57,12 +79,12 @@ export default function Heatmap({
             </div>
             {values.map((a, j) => (
               <div className="hours" key={j}>
-                <span>{short(dates[j])}</span>
+                <span>{short(dates[offset + j])}</span>
                 {a.slice(start, start + 12).map((v, i) => {
-                  const key = dates[j] + ":" + (i + start);
+                  const key = dates[offset + j] + ":" + (i + start);
                   const active = selected.has(key);
                   const text =
-                    short(dates[j]) +
+                    short(dates[offset + j]) +
                     " · " +
                     hour(i + start) +
                     " — " +

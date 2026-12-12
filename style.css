@@ -1647,3 +1647,17 @@ section.hourly {
     display: none;
   }
 }
+.room-panel { display:flex; flex-direction:column; min-width:0; }
+.room-list { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:#91b5e7 transparent; scrollbar-width:thin; padding-right:10px; }
+.room-list .unitline {text-align:left}
+@media(min-width:1051px){
+ .room-panel {contain:size;align-self:stretch}
+ .room-list {flex:1}
+}
+@media(max-width:1050px){
+ .room-list {max-height:42dvh}
+}
+.calendar {max-height: min(520px,75dvh); overflow-y:auto}
+.month-jump {display:grid; grid-template-columns:repeat(6,1fr)}
+.month-jump button {padding:4px; font-size:12px}
+.month-jump button[aria-pressed=true] {background:#1553ac;color:white}

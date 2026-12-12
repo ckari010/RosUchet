@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, X } from "lucide-react";
+import { CalendarDays, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { short } from "../model";
 export type Period = {
   available: string[];
@@ -7,6 +7,7 @@ export type Period = {
   apply: (dates: string[]) => void;
 };
 function caption(days: string[]) {
+  if (days.length === 365) return "Весь " + days[0].slice(0, 4) + " год";
   return (
     short(days[0]) +
     (days.length > 1 ? " — " + short(days.at(-1)!) : "") +
@@ -20,7 +21,9 @@ export default function DateRange({ available, dates, apply }: Period) {
   const [open, show] = useState(false),
     [draft, set] = useState(dates),
     [anchor, start] = useState("");
-  const prefix = available[0].slice(0, 8);
+  const months = [...new Set(available.map((t) => t.slice(0, 8)))];
+  const [cursor, move] = useState(0);
+  const prefix = months[cursor] ?? months[0];
   const first = new Date(prefix + "01T12:00");
   const offset = (first.getDay() + 6) % 7;
   const count = new Date(
@@ -70,6 +73,7 @@ export default function DateRange({ available, dates, apply }: Period) {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {
+          move(months.indexOf(dates[0].slice(0, 8)));
           set(dates);
           start("");
           show(!open);
@@ -81,16 +85,49 @@ export default function DateRange({ available, dates, apply }: Period) {
       {open && (
         <div role="dialog" aria-label="Выбор периода" className="calendar">
           <div className="between">
+            {months.length > 1 && (
+              <button
+                aria-label="Предыдущий месяц"
+                disabled={!cursor}
+                onClick={() => move(cursor - 1)}
+              >
+                <ChevronLeft />
+              </button>
+            )}
             <b>
               {first.toLocaleDateString("ru-RU", {
                 month: "long",
                 year: "numeric",
               })}
             </b>
+            {months.length > 1 && (
+              <button
+                aria-label="Следующий месяц"
+                disabled={cursor === months.length - 1}
+                onClick={() => move(cursor + 1)}
+              >
+                <ChevronRight />
+              </button>
+            )}
             <button aria-label="Закрыть" onClick={close}>
               <X />
             </button>
           </div>
+          {months.length > 1 && (
+            <div className="month-jump">
+              {months.map((t, i) => (
+                <button
+                  key={t}
+                  aria-pressed={cursor === i}
+                  onClick={() => move(i)}
+                >
+                  {new Date(t + "01T12:00").toLocaleString("ru", {
+                    month: "short",
+                  })}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="week">
             {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x) => (
               <small key={x}>{x}</small>
@@ -113,9 +150,7 @@ export default function DateRange({ available, dates, apply }: Period) {
             })}
           </div>
           <small>
-            {anchor
-              ? "Выберите конец или примените один день"
-              : "Выберите начало и конец периода"}
+            {anchor ? "Выберите конец или примените один день" : caption(draft)}
           </small>
           <div className="between">
             <button
@@ -124,8 +159,18 @@ export default function DateRange({ available, dates, apply }: Period) {
                 start("");
               }}
             >
-              Весь период
+              {months.length === 12 ? "Весь год" : "Весь период"}
             </button>
+            {months.length > 1 && (
+              <button
+                onClick={() => {
+                  set(available.filter((t) => t.startsWith(prefix)));
+                  start("");
+                }}
+              >
+                Месяц
+              </button>
+            )}
             <button
               className="primary"
               onClick={() => {

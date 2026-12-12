@@ -4,15 +4,22 @@ import Chart from "../charts/Chart";
 import { Data, fmt, sum, nameOf, Row } from "../model";
 
 const signed = (n: number) => (n > 0 ? "+" : "") + fmt(n);
-export default function Compare({ data }: { data: Data }) {
-  const { dates, rows, devices } = data;
+export default function Compare({
+  data,
+  source,
+}: {
+  data: Data;
+  source: Data;
+}) {
+  const { rows, devices } = source;
+  const dates = data.dates.length > 1 ? data.dates : source.dates;
   const n = Math.max(1, Math.floor(dates.length / 2));
   const [before, setBefore] = useState(dates.slice(0, n));
   const [after, setAfter] = useState(dates.slice(-n));
   if (dates.length < 2)
     return <p>В календаре сверху выберите хотя бы два дня.</p>;
-  const a = rows.filter((r) => before.includes(r.date)),
-    b = rows.filter((r) => after.includes(r.date));
+  const a = rows.filter((r) => r.date >= before[0] && r.date <= before.at(-1)!),
+    b = rows.filter((r) => r.date >= after[0] && r.date <= after.at(-1)!);
   const mean = before.length !== after.length;
   function value(rs: Row[], days: string[], key: "c" | "e" = "c") {
     return sum(rs, key) / (mean ? days.length : 1);
@@ -41,9 +48,9 @@ export default function Compare({ data }: { data: Data }) {
     <>
       <div className="row compareDates">
         Первый период{" "}
-        <DateRange available={dates} dates={before} apply={setBefore} />
+        <DateRange available={source.dates} dates={before} apply={setBefore} />
         Второй период{" "}
-        <DateRange available={dates} dates={after} apply={setAfter} />
+        <DateRange available={source.dates} dates={after} apply={setAfter} />
       </div>
       {before.some((t) => after.includes(t)) && (
         <small>

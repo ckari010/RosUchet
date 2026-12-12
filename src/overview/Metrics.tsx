@@ -14,13 +14,16 @@ export default function Metrics({ data }: { data: Data }) {
               [
                 "Потребление",
                 "Стоимость",
-                "Прогноз на месяц",
-                "Месячный лимит",
+                data.multi ? "Средний месяц" : "Прогноз на месяц",
+                data.multi ? "Лимит за период" : "Месячный лимит",
               ][i]
             }
           </div>
           <strong>
-            {fmt([e, c, bill, ratio][i], [2, 2, 0, 1][i])}{" "}
+            {fmt(
+              [e, c, data.multi ? (c * data.rates[2]) / limit : bill, ratio][i],
+              [2, 2, 0, 1][i],
+            )}{" "}
             <small>{["кВт·ч", "₽", "₽", "%"][i]}</small>
           </strong>
           <small>
@@ -28,7 +31,9 @@ export default function Metrics({ data }: { data: Data }) {
               [
                 fmt(e / data.dates.length) + " кВт·ч в день",
                 fmt(c / data.dates.length) + " ₽ в день",
-                "≈ " + fmt(forecast, 0) + " кВт·ч за " + data.days + " дн.",
+                data.multi
+                  ? fmt((e * data.rates[2]) / limit) + " кВт·ч в месяц"
+                  : "≈ " + fmt(forecast, 0) + " кВт·ч за " + data.days + " дн.",
                 fmt(data.monthEnergy ?? e, 1) + " из " + fmt(limit) + " кВт·ч",
               ][i]
             }

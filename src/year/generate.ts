@@ -74,10 +74,32 @@ export function month(source: Data, m: number): Data {
   dates.forEach((date, i) => {
     const weekend = [0, 6].includes(new Date(date + "T12:00Z").getUTCDay());
     const laundry = rand() < (weekend ? 0.78 : 0.38);
+    // Draw once per planned use, so switching tabs never changes history.
+    const schedules = specs.map(([name, , , , times]) => {
+      if (
+        !/Чайник|Тостер|Кофемашина|Микроволновка|Фен|Духовой|Посудомоечная|Утюг|Принтер/.test(
+          name,
+        )
+      )
+        return times;
+      if (rand() < 0.045) return [];
+      const chance = name === "Тостер" ? 0.57 : 0.83;
+      const starts = times
+        .filter(() => rand() < chance)
+        .map((t) =>
+          Math.min(
+            23,
+            t + (weekend && t < 10 ? 2 : 0) + Math.floor(rand() * 5) - 2,
+          ),
+        );
+      if (name === "Чайник" && rand() < 0.55)
+        starts.push(6 + Math.floor(18 * rand()));
+      return starts;
+    });
     for (let h = 0; h < 24; h++) {
       const day = h >= source.hours[0] && h < source.hours[1];
       specs.forEach(([name, z, w, idle, times, f], j) => {
-        let use = times.includes(h) ? f : 0;
+        let use = schedules[j].includes(h) ? f : 0;
         if (/Лампочка/.test(name))
           use =
             (h >= 21 - 5 * cold && h < 23) || (h >= 6 && h < 7 + 2 * cold)
@@ -120,5 +142,15 @@ export function month(source: Data, m: number): Data {
     rows,
     meter: "SIM-2026",
     monthEnergy: undefined,
+  };
+}
+
+export function year(source: Data): Data {
+  const parts = Array.from({ length: 12 }, (_, i) => month(source, i));
+  return {
+    ...parts[0],
+    days: 365,
+    dates: parts.flatMap((x) => x.dates),
+    rows: parts.flatMap((x) => x.rows),
   };
 }

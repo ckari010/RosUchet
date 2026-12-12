@@ -26,6 +26,7 @@ export type Data = {
   hours: number[];
   meter: string;
   monthEnergy?: number;
+  multi?: boolean;
 };
 export const fmt = (x: number, n = 2) =>
   x.toLocaleString("ru-RU", { maximumFractionDigits: n });
@@ -59,8 +60,15 @@ export function totals(data: Data) {
     rows,
     dates,
     days,
-    rates: [, , limit],
+    rates: [, , monthly],
   } = data;
+  const limit = data.multi
+    ? monthly *
+      dates.reduce(
+        (v, t) => v + 1 / new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate(),
+        0,
+      )
+    : monthly;
   const e = sum(rows),
     c = sum(rows, "c"),
     scale = days / dates.length;
@@ -117,14 +125,12 @@ export function rating(data: Data) {
     (r) =>
       !r.standby && devices.some((d) => d.device_id === r.id && d.shiftable),
   );
-  const busy = dates.flatMap((t) =>
-    Array.from({ length: 24 }, (_, h) =>
-      sum(
-        rows.filter((r) => r.date === t && r.h === h),
-        "p",
-      ),
-    ),
-  );
+  const hours = new Map<string, number>();
+  for (const r of rows) {
+    const key = r.date + ":" + r.h;
+    hours.set(key, (hours.get(key) ?? 0) + r.p);
+  }
+  const busy = Array.from(hours.values());
   const avg = busy.reduce((a, b) => a + b, 0) / busy.length;
   const points = [
     [
