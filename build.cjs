@@ -22,6 +22,6 @@ require("esbuild").buildSync({
         })
       : "null",
   },
-  loader: { ".svg": "dataurl" },
+  loader: { ".svg": "dataurl", ".png": "dataurl" },
   legalComments: "inline",
 });

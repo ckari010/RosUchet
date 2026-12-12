@@ -1,3 +1,4 @@
+import Gallery from "./devices/Gallery";
 import { analyze } from "./staticData";
 declare const DEMO: { config: string; csv: string } | null;
 import { useEffect, useState } from "react";
@@ -91,6 +92,7 @@ export default function App() {
           <Simulator data={data} shifts={shifts} change={setShifts} />,
           <Settings {...{ data, input, load, message }} />,
           <Events data={data} />,
+          <Gallery {...props} id={device} />,
         ][page]
       }
     </Shell>

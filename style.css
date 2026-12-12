@@ -1309,3 +1309,64 @@ main > .banner {
     display: none;
   }
 }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.gallery button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  justify-content: start;
+  padding: 20px;
+  gap: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gallery button:hover {
+  border-color: #9cbeee;
+  transform: translateY(-2px);
+}
+.gallery img,
+.gallery button > svg.lucide {
+  width: 96px;
+  height: 96px;
+  align-self: center;
+  margin: 10px 0 18px;
+}
+.gallery button > b {
+  font-size: 17px;
+}
+.gallery button small {
+  margin-bottom: 18px;
+  font-weight: 400;
+}
+.gallery span:first-child {
+  color: #60789a;
+  font-size: 12px;
+}
+.gallery span:last-child {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+@media (max-width: 1110px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

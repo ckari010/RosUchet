@@ -1,3 +1,4 @@
+import { LayoutGrid } from "lucide-react";
 import DateRange, { Period } from "./DateRange";
 import { ReactNode } from "react";
 import {
@@ -42,16 +43,19 @@ export default function Shell({
           АтомУчет
         </div>
         <nav>
-          {icons.map((Icon, i) => (
-            <button
-              key={i}
-              className={page === i ? "active" : ""}
-              onClick={() => go(i)}
-            >
-              <Icon />
-              {pages[i]}
-            </button>
-          ))}
+          {[0, 1, 7, 2, 3, 4, 5].map((i) => {
+            const Icon = i === 7 ? LayoutGrid : icons[i];
+            return (
+              <button
+                key={i}
+                className={page === i ? "active" : ""}
+                onClick={() => go(i)}
+              >
+                <Icon />
+                {pages[i]}
+              </button>
+            );
+          })}
         </nav>
       </aside>
       <main>
