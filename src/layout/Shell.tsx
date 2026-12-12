@@ -49,6 +49,7 @@ export default function Shell({
       >
         {tr("К основному содержимому")}
       </a>
+      <DisplayControls />
       <aside>
         <div className="brand">
           <span>
@@ -56,7 +57,6 @@ export default function Shell({
           </span>
           {tr("АтомУчет")}
         </div>
-        <DisplayControls />
         <nav>
           {[0, 7, 1, 2, 3, 4, 5].map((i) => {
             const Icon = i === 7 ? House : icons[i];

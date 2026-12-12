@@ -2,24 +2,19 @@ import english from "./en.json";
 const translations: Record<string, string> = english;
 export let lang =
   typeof window !== "undefined" && localStorage.atomLang === "en" ? "en" : "ru";
-export let large =
-  typeof window !== "undefined" && localStorage.atomLarge === "yes";
 export const locale = () => (lang === "en" ? "en-GB" : "ru-RU");
 function apply() {
   document.documentElement.lang = lang;
-  document.documentElement.classList.toggle("low-vision", large);
 }
 if (typeof document !== "undefined") apply();
-export const snapshot = () => lang + large;
+export const snapshot = () => lang;
 export function subscribe(refresh: () => void) {
   window.addEventListener("atom-display", refresh);
   return () => window.removeEventListener("atom-display", refresh);
 }
-export function display(language: string, vision: boolean) {
+export function setLanguage(language: string) {
   lang = language;
-  large = vision;
   localStorage.atomLang = lang;
-  localStorage.atomLarge = large ? "yes" : "no";
   apply();
   window.dispatchEvent(new Event("atom-display"));
 }

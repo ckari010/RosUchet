@@ -1,4 +1,4 @@
-import { large, tr } from "../locale";
+import { tr } from "../locale";
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { Row, Unit, short, fmt, sum, hour } from "../model";
@@ -143,9 +143,7 @@ export default function Heatmap({
                         );
                       }}
                     >
-                      {large
-                        ? fmt(v, 2)
-                        : active && <Check aria-hidden="true" />}
+                      {active && <Check aria-hidden="true" />}
                     </button>
                   );
                 })}

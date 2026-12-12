@@ -321,14 +321,9 @@
   "Кухня / Хоззона": "Kitchen / Utility room",
   "Кабинет / Рабочая зона": "Study / Workspace",
   "Все зоны": "All areas",
-  "Версия для слабовидящих": "Low vision mode",
-  "Обычная версия": "Standard mode",
   "Язык": "Language",
   "Вторник": "Tu",
   "К основному содержимому": "Skip to content",
   "Выбранный месяц": "Selected month",
-  "Таблица значений": "View data table",
-  "Интервал": "Interval",
-  "Стрелки — перемещение, пробел — выбор, Shift + пробел — добавить или убрать час.": "Use arrow keys to move, Space to select, and Shift + Space to add or remove an hour.",
-  "Точная сумма": "Total"
+  "Стрелки — перемещение, пробел — выбор, Shift + пробел — добавить или убрать час.": "Use arrow keys to move, Space to select, and Shift + Space to add or remove an hour."
 }
