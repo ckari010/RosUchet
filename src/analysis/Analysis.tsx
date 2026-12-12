@@ -1,0 +1,86 @@
+import Dropdown from "./Dropdown";
+import { useState } from "react";
+import { View } from "../charts/types";
+import { short, nameOf, sum, fmt } from "../model";
+import Consumption from "../charts/Consumption";
+import Breakdown from "../charts/Breakdown";
+import Heatmap from "./Heatmap";
+export default function Analysis(props: View & { initial: string }) {
+  const { data, unit, initial } = props;
+  const [date, setDate] = useState(""),
+    [id, setId] = useState(initial);
+  const rows = data.rows.filter(
+    (r) => (!date || date === r.date) && (!id || r.id === id),
+  );
+  return (
+    <>
+      <div className="row">
+        <Dropdown
+          title="День"
+          change={setDate}
+          value={date}
+          options={[
+            { label: "Все дни", value: "" },
+            ...data.dates.map((t) => ({ label: short(t), value: t })),
+          ]}
+        />
+        <Dropdown
+          title="Прибор"
+          change={setId}
+          value={id}
+          options={[
+            { label: "Все приборы", value: "" },
+            ...data.devices.map((d) => ({
+              label: nameOf(d),
+              value: d.device_id,
+            })),
+          ]}
+        />
+      </div>
+      <section className="plots">
+        <Consumption {...props} rows={rows} />
+        <Breakdown {...props} go={(_, key) => setId(key || "")} rows={rows} />
+      </section>
+      <Heatmap
+        key={date + ":" + id}
+        dates={date ? [date] : data.dates}
+        rows={rows}
+        unit={unit}
+      />
+      <article className="scroll">
+        <h2>Расход по приборам</h2>
+        <table>
+          <thead>
+            <tr>
+              {[
+                "Устройство",
+                "День, кВт·ч",
+                "Ночь, кВт·ч",
+                "Всего, кВт·ч",
+                "Стоимость, ₽",
+              ].map((x) => (
+                <th key={x}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.devices
+              .filter((d) => !id || id === d.device_id)
+              .map((d) => {
+                const a = rows.filter((r) => r.id === d.device_id);
+                return (
+                  <tr key={d.device_id}>
+                    <td>{nameOf(d)}</td>
+                    <td>{fmt(sum(a.filter((r) => r.day)))}</td>
+                    <td>{fmt(sum(a.filter((r) => !r.day)))}</td>
+                    <td>{fmt(sum(a))}</td>
+                    <td>{fmt(sum(a, "c"))}</td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      </article>
+    </>
+  );
+}

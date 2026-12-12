@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "echarts": "^5.6.0",
+    "esbuild": "^0.25.12",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "name": "atom-uchet",
+  "private": true
+}
