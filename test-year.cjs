@@ -23,3 +23,19 @@ for(const name of ["Чайник","Тостер"]){
  assert.ok(new Set(starts.map(r=>r.h)).size>=5)
  assert.ok(new Set(starts.map(r=>r.date)).size<365)
 }
+const manual={exports:{}}
+new Function('module','require',require('esbuild').buildSync({entryPoints:['src/devices/manual.ts'],bundle:true,platform:'node',write:false}).outputFiles[0].text)(manual,require)
+const {valid,withManual}=manual.exports
+const custom={name:'Проектор',device_id:'USER-demo',zone:'Кабинет',rated_kw:1,standby_w:0,weekdays:[3],start:22,minutes:150,shiftable:false}
+assert.ok(valid(custom))
+for(const bad of [{minutes:0},{minutes:1441},{weekdays:[]},{standby_w:1001},{rated_kw:-1}])assert.ok(!valid({...custom,...bad}))
+const expanded=withManual(annual,[custom])
+assert.equal(annual.devices.length,44)
+assert.equal(expanded.devices.length,45)
+const extra=expanded.rows.slice(count)
+assert.equal(extra.length,8760)
+assert.equal(extra[22].c,6.4)
+assert.equal(extra[23].c,2.85)
+assert.equal(extra[24].c,2.85/2)
+assert.equal(extra[25].e,0)
+assert.equal(extra[46].e,0)

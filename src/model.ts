@@ -49,11 +49,13 @@ export const pages = [
   "Квартира",
 ];
 export const nameOf = (d: Device) =>
-  d.name
-    .split(" / ")[0]
-    .split(" (")[0]
-    .replace(/^Стиральная$/, "Стиральная машина")
-    .replace("Освещение и бытовая мелочь", "Освещение");
+  d.device_id.startsWith("USER-")
+    ? d.name
+    : d.name
+        .split(" / ")[0]
+        .split(" (")[0]
+        .replace(/^Стиральная$/, "Стиральная машина")
+        .replace("Освещение и бытовая мелочь", "Освещение");
 export const pct = (x: number, y: number) => (y ? (100 * x) / y : 0);
 export function totals(data: Data) {
   const {

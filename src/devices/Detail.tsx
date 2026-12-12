@@ -33,7 +33,8 @@ export default function Detail(props: View & { device: Device }) {
         )}
         <div>
           <h2>{d.name}</h2>
-          {d.zone} · {d.device_id}
+          {d.zone} ·{" "}
+          {d.device_id.startsWith("USER-") ? "Мой прибор" : d.device_id}
           <br />
           <small>
             Номинал {fmt(d.rated_kw)} кВт · Ожидание {fmt(d.standby_w)} Вт ·{" "}
