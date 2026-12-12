@@ -1,3 +1,4 @@
+import Apartment from "./apartment/Apartment";
 import Gallery from "./devices/Gallery";
 import { analyze } from "./staticData";
 declare const DEMO: { config: string; csv: string } | null;
@@ -91,6 +92,7 @@ export default function App() {
           <Simulator data={data} shifts={shifts} change={setShifts} />,
           <Settings {...{ data, input, load, message }} />,
           <Events data={data} />,
+          <Apartment key={range.join()} {...props} />,
         ][page]
       }
     </Shell>

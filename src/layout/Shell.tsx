@@ -1,4 +1,4 @@
-import { LayoutGrid } from "lucide-react";
+import { House, LayoutGrid } from "lucide-react";
 import DateRange, { Period } from "./DateRange";
 import { ReactNode } from "react";
 import {
@@ -43,8 +43,8 @@ export default function Shell({
           АтомУчет
         </div>
         <nav>
-          {[0, 1, 2, 3, 4, 5].map((i) => {
-            const Icon = icons[i];
+          {[0, 7, 1, 2, 3, 4, 5].map((i) => {
+            const Icon = i === 7 ? House : icons[i];
             return (
               <button
                 key={i}

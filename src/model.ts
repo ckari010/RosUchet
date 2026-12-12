@@ -45,6 +45,7 @@ export const pages = [
   "Сценарии",
   "Настройки",
   "Уведомления",
+  "Квартира",
 ];
 export const nameOf = (d: Device) =>
   d.name
