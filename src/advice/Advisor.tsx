@@ -20,7 +20,7 @@ export default function Advisor({ data, go }: { data: Data; go: Go }) {
             </div>
           ))}
           <button className="primary" onClick={() => go(4)}>
-            Проверить сценарий <ArrowRight aria-hidden="true" />
+            Симуляция за год <ArrowRight aria-hidden="true" />
           </button>
         </article>
         <article>

@@ -5,7 +5,7 @@ import {
   LayoutDashboard,
   ChartColumn,
   Sparkles,
-  SlidersHorizontal,
+  CalendarRange,
   Settings,
   Bell,
 } from "lucide-react";
@@ -17,7 +17,7 @@ const icons = [
   LayoutGrid,
 
   Sparkles,
-  SlidersHorizontal,
+  CalendarRange,
   Settings,
 ];
 export default function Shell({
@@ -62,7 +62,7 @@ export default function Shell({
         <header>
           <h1>{page ? pages[page] : "Обзор энергопотребления"}</h1>
           <div className="row">
-            <DateRange {...period} />
+            {page !== 4 && <DateRange {...period} />}
             <button
               className="bell"
               aria-label="Уведомления"

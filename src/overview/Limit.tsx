@@ -30,7 +30,7 @@ export default function Limit({ data, go }: { data: Data; go?: Go }) {
         {go && (
           <div className="row">
             <button className="primary" onClick={() => go(4)}>
-              Рассчитать экономию <ArrowRight />
+              Симуляция за год <ArrowRight />
             </button>
             <button className="advice-link" onClick={() => go(3)}>
               Посмотреть советы

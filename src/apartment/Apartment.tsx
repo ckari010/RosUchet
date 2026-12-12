@@ -28,20 +28,18 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
   const visible = units.filter((u) => room === -1 || u.z === room);
   const selected = visible.map((u) => u.r);
   const period = rows.filter((r) => visible.some((u) => u.r.id === r.id));
-  const peak = dates.flatMap((t) =>
-    Array.from({ length: 24 }, (_, j) =>
-      sum(
-        rows.filter((r) => r.date === t && r.h === j),
-        "p",
-      ),
-    ),
-  );
+  const peak = Array(dates.length * 24).fill(0);
+  for (const r of rows) peak[dates.indexOf(r.date) * 24 + r.h] += r.p;
   return (
     <>
       <div className="between">
         <div>
           <h2>Потребление по комнатам</h2>
-          <small>Показания из файла за выбранный час</small>
+          <small>
+            {data.meter === "SIM-2026"
+              ? "Симуляция за выбранный час"
+              : "Показания из файла за выбранный час"}
+          </small>
         </div>
         <div className="row">
           <button
@@ -88,8 +86,9 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
             <small>● Работает　○ Ожидание</small>
           </div>
           <p>
-            План условный. Приборы размещены по зонам из отчёта. Освещение всей
-            квартиры показано отдельно в общих зонах.
+            {data.meter === "SIM-2026"
+              ? "Нажмите на комнату, чтобы увидеть все приборы и лампы в ней."
+              : "План условный. Освещение всей квартиры показано отдельно в общих зонах."}
           </p>
         </div>
         <div>
@@ -111,8 +110,14 @@ export default function Apartment({ data, go }: { data: Data; go: Go }) {
               <span>
                 {nameOf(d)}
                 <small>
-                  {r.alarm ? "Аномалия" : r.standby ? "Ожидание" : "Работает"} ·{" "}
-                  {fmt(r.p * 1000, 1)} Вт
+                  {r.alarm
+                    ? "Аномалия"
+                    : !r.p
+                      ? "Выключен"
+                      : r.standby
+                        ? "Ожидание"
+                        : "Работает"}{" "}
+                  · {fmt(r.p * 1000, 1)} Вт
                 </small>
               </span>
               <ArrowRight />

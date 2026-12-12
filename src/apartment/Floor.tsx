@@ -15,7 +15,14 @@ const rects = [
   [400, 245, 280, 230],
   [240, 245, 160, 230],
 ];
-const symbols = [Refrigerator, WashingMachine, Heater, AirVent, Monitor, Lightbulb];
+const symbols = [
+  Refrigerator,
+  WashingMachine,
+  Heater,
+  AirVent,
+  Monitor,
+  Lightbulb,
+];
 export default function Floor({
   areas,
   room,
@@ -99,7 +106,7 @@ export default function Floor({
               <span>{fmt(e, 3)} кВт·ч</span>
             </button>
             <div>
-              {items.slice(0, 3).map(({ d, r }) => {
+              {items.slice(0, items.length > 3 ? 1 : 3).map(({ d, r }) => {
                 const Icon =
                   symbols[
                     [
@@ -123,6 +130,14 @@ export default function Floor({
                   </button>
                 );
               })}
+              {items.length > 3 && (
+                <button
+                  aria-label={"Все приборы: " + name}
+                  onClick={() => choose(i)}
+                >
+                  +{items.length - 1}
+                </button>
+              )}
             </div>
           </div>
         );
@@ -130,4 +145,3 @@ export default function Floor({
     </div>
   );
 }
-

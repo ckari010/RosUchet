@@ -10,14 +10,13 @@ import Analysis from "./analysis/Analysis";
 import { useRoute } from "./routes";
 import Advisor from "./advice/Advisor";
 import Events from "./advice/Events";
-import Simulator from "./advice/Simulator";
+import Year from "./year/Year";
 import Settings from "./settings/Settings";
 export default function App() {
   const [source, setData] = useState<Data>(),
     [unit, setUnit] = useState<Unit>("e"),
     [message, status] = useState(""),
-    [input, save] = useState<Input>({}),
-    [shifts, setShifts] = useState<number[]>([]);
+    [input, save] = useState<Input>({});
   const { page, device, navigate } = useRoute();
   const [range, setRange] = useState<string[]>([]);
   async function load(body: Input) {
@@ -45,9 +44,6 @@ export default function App() {
       );
       save(body);
 
-      setShifts(
-        [...next.devices.filter((d) => d.shiftable), null].map(() => 0),
-      );
       status("Загружено показаний · " + next.rows.length);
     } catch {
       status(
@@ -89,7 +85,7 @@ export default function App() {
           <Analysis key={device} {...props} initial={device} />,
           <Gallery {...props} id={device} />,
           <Advisor {...props} />,
-          <Simulator data={data} shifts={shifts} change={setShifts} />,
+          <Year source={source} />,
           <Settings {...{ data, input, load, message }} />,
           <Events data={data} />,
           <Apartment key={range.join()} {...props} />,
