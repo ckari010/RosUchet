@@ -32,10 +32,6 @@ export default function Gallery(props: View & { id: string }) {
           })}
         </div>
       )}
-      <small>
-        Фотографии приведены для примера. В отчёте указаны категории приборов
-        без моделей.
-      </small>
     </>
   );
 }
