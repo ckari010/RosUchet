@@ -46,7 +46,7 @@ export default function App() {
       save(body);
       setDevice("");
       setShifts(
-        [...next.devices.filter((d) => d.shiftable), null].map(() => 30),
+        [...next.devices.filter((d) => d.shiftable), null].map(() => 0),
       );
       status("Загружено показаний · " + next.rows.length);
     } catch {

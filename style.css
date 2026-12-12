@@ -1370,3 +1370,73 @@ main > .banner {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+.sim-intro p {
+  font-size: 15px;
+  margin: 6px 0;
+}
+.sim {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.habit {
+  border-bottom: 1px solid var(--line);
+  padding: 19px 0;
+}
+.habit label {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.habit input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.habit small {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.habit:has(:checked) small,
+.saving {
+  color: var(--blue);
+}
+.adjust {
+  margin: 14px 0 0 32px;
+  font-size: 13px;
+  color: #476084;
+}
+.estimate .between {
+  margin-top: 18px;
+}
+.saving {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+  font-weight: 600;
+}
+.saving strong {
+  margin: 3px 0 14px;
+  font-size: 34px;
+}
+.sim button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 850px) {
+  .estimate {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  .habit label {
+    grid-template-columns: 20px 1fr;
+  }
+  .habit small {
+    grid-column: 2;
+  }
+}
