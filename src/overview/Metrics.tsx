@@ -5,7 +5,7 @@ export default function Metrics({ data }: { data: Data }) {
   const { e, c, bill, forecast, ratio, limit } = totals(data);
   const icons = [Zap, Wallet, TrendingUp, Gauge];
   return (
-    <section className="cards">
+    <section className="metrics">
       {icons.map((Icon, i) => (
         <article key={i}>
           <div className="row">
@@ -29,7 +29,7 @@ export default function Metrics({ data }: { data: Data }) {
                 fmt(e / data.dates.length) + " кВт·ч в день",
                 fmt(c / data.dates.length) + " ₽ в день",
                 "≈ " + fmt(forecast, 0) + " кВт·ч за " + data.days + " дн.",
-                fmt(e, 1) + " из " + fmt(limit) + " кВт·ч",
+                fmt(data.monthEnergy ?? e, 1) + " из " + fmt(limit) + " кВт·ч",
               ][i]
             }
           </small>

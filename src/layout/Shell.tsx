@@ -1,3 +1,4 @@
+import DateRange, { Period } from "./DateRange";
 import { ReactNode } from "react";
 import {
   LayoutDashboard,
@@ -7,11 +8,9 @@ import {
   SlidersHorizontal,
   Settings,
   Bell,
-  CalendarDays,
-  Radio,
 } from "lucide-react";
 import logo from "../assets/rosatom.svg";
-import { Data, Go, pages, short } from "../model";
+import { Data, Go, pages } from "../model";
 const icons = [
   LayoutDashboard,
   ChartColumn,
@@ -21,17 +20,18 @@ const icons = [
   Settings,
 ];
 export default function Shell({
+  period,
   children,
-  data,
+
   go,
   page,
 }: {
+  period: Period;
   children: ReactNode;
   data: Data;
   go: Go;
   page: number;
 }) {
-  const { dates } = data;
   return (
     <>
       <aside>
@@ -53,18 +53,12 @@ export default function Shell({
             </button>
           ))}
         </nav>
-        <footer>
-          <Radio /> АтомУчет<small>{data.meter}</small>
-        </footer>
       </aside>
       <main>
         <header>
           <h1>{page ? pages[page] : "Обзор энергопотребления"}</h1>
           <div className="row">
-            <button onClick={() => go(1)}>
-              <CalendarDays />
-              {short(dates[0])} — {short(dates.at(-1)!)} {dates[0].slice(0, 4)}
-            </button>
+            <DateRange {...period} />
             <button
               className="bell"
               aria-label="Уведомления"

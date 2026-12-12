@@ -25,6 +25,7 @@ export type Data = {
   rates: number[];
   hours: number[];
   meter: string;
+  monthEnergy?: number;
 };
 export const fmt = (x: number, n = 2) =>
   x.toLocaleString("ru-RU", { maximumFractionDigits: n });
@@ -67,7 +68,7 @@ export function totals(data: Data) {
     c,
     limit,
     scale,
-    ratio: pct(e, limit),
+    ratio: pct(data.monthEnergy ?? e, limit),
     forecast: e * scale,
     bill: c * scale,
   };

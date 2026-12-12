@@ -20,3 +20,8 @@ server.py читает, проверяет и объединяет CSV и JSON, 
 Каждый React-компонент находится в отдельном TSX-файле. Папки src/overview, analysis, advice, devices и settings отвечают за разделы. В charts находятся общие диаграммы Apache ECharts, в layout — навигация. Сборка включает React и SVG, интернет для просмотра не требуется.
 
 [Логотип Росатома](https://ru.wikipedia.org/wiki/Файл:Росатом.svg) используется в демонстрационном проекте хакатона. Образец для оформления карты — [react-heat-map](https://github.com/uiwjs/react-heat-map). Реализация карты адаптирована под 24 часа.
+## Публикация
+[Открыть АтомУчет](https://ckari010.github.io/RosUchet/)
+
+GitHub Actions проверяет изменения в pull request и при отправке в main. После успешных тестов и сборки main автоматически публикуется на GitHub Pages. Для ручной публикации используйте Run workflow в Actions.
+Команда npm run build -- --pages создаёт статическую сборку в dist. В ней демонстрационные данные встроены, импорт обрабатывается в браузере без передачи на сервер. Команда node test-static.cjs сверяет результаты с Python.

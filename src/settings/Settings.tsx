@@ -46,6 +46,9 @@ export default function Settings({
         </article>
         <article>
           <h2>Импорт данных</h2>
+          <p>
+            Идентификатор счётчика · <b>{data.meter}</b>
+          </p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();

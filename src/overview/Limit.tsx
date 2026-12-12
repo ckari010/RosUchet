@@ -1,28 +1,65 @@
-import { CircleAlert, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Data, Go, totals, fmt } from "../model";
+
 export default function Limit({ data, go }: { data: Data; go?: Go }) {
   const { forecast, limit, e } = totals(data);
+  const used = data.monthEnergy ?? e;
+  const estimate = Math.max(used, forecast);
+  const over = estimate > limit;
+  const day = e ? Math.floor((limit * data.dates.length) / e) + 1 : 0;
+  const date = new Date(data.dates[0].slice(0, 8) + "01T12:00");
+  date.setDate(day || 1);
+  const when = date.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+  });
   return (
-    <article className="notice">
-      <CircleAlert />
+    <article className="outlook">
       <div>
-        <h3>
-          {e > limit
-            ? "Лимит уже превышен"
-            : forecast > limit
-              ? "Превышение лимита ожидается на " +
-                (1 + Math.floor((limit * data.dates.length) / e)) +
-                "-й день месяца"
-              : "Расход в пределах лимита"}
-        </h3>
-        Прогноз по среднему расходу за сутки — {fmt(forecast, 0)} кВт·ч при
-        лимите {fmt(limit)} кВт·ч.
+        <h2>
+          {used > limit
+            ? "Месячный лимит уже превышен"
+            : over
+              ? "При таком расходе лимит закончится " + when
+              : "Вы укладываетесь в месячный лимит"}
+        </h2>
+        <p>
+          {over ? "Сверх лимита" : "Запас до лимита"} по прогнозу —{" "}
+          <b>{fmt(Math.abs(estimate - limit), 1)} кВт·ч</b>.
+        </p>
+        {go && (
+          <div className="row">
+            <button className="primary" onClick={() => go(4)}>
+              Рассчитать экономию <ArrowRight />
+            </button>
+            <button className="advice-link" onClick={() => go(3)}>
+              Посмотреть советы
+            </button>
+          </div>
+        )}
       </div>
-      {go && (
-        <button onClick={() => go(3)}>
-          К советам <ArrowRight />
-        </button>
-      )}
+      <div className="comparison">
+        <div>
+          <span>Лимит</span>
+          <div>
+            <i
+              style={{ width: (100 * limit) / Math.max(estimate, limit) + "%" }}
+            />
+          </div>
+          <b>{fmt(limit)} кВт·ч</b>
+        </div>
+        <div>
+          <span>Прогноз</span>
+          <div>
+            <i
+              style={{
+                width: (100 * estimate) / Math.max(estimate, limit) + "%",
+              }}
+            />
+          </div>
+          <b>{fmt(estimate, 1)} кВт·ч</b>
+        </div>
+      </div>
     </article>
   );
 }
